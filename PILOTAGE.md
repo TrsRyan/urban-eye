@@ -79,3 +79,42 @@ Une entrée par séance. Quelques lignes par rubrique : des faits, pas des phras
 
 - Pourquoi on utilise `async` / `await` avec `fetch`.
 - La différence entre `undefined` et `null` dans la fiche.
+
+## Mercredi 25 novembre 2026 - Jalon 5 : mon backend
+
+### Le backend que j'ai choisi, et pourquoi
+
+- Choix : PHP et MySQL
+- Pourquoi : j'ai déjà fait une API en PHP à la séance 10, c'est la même chose avec une autre table. Et avec PHP j'écris tout moi-même, alors que Supabase a ses règles d'accès et WordPress ses champs ACF à régler.
+- Ce qui m'inquiète pour la suite (l'envoi des photos, au jalon 6) : recevoir une photo du téléphone en PHP, et que n'importe qui ne puisse pas écrire dans ma base.
+
+### Ce que j'ai demandé à l'assistant
+
+- De comparer les trois backends et de me dire lequel est le plus simple pour toute la suite, pas juste pour aujourd'hui.
+
+### Ce que j'ai corrigé ou refusé, et pourquoi
+
+- Au début je pensais prendre WordPress parce que ça avait l'air plus facile. Mais pour le jalon 6 il faut un mot de passe d'application pour écrire depuis l'app, donc j'ai pris PHP.
+
+## Lundi 30 novembre 2026 - Jalon 4 : la photo et la position
+
+### Ce que mon application fait de plus qu'au début de la séance
+
+- Un bouton « + » sur la grille ouvre un nouvel écran « Nouvelle capture ».
+- Si l'autorisation de l'appareil photo n'est pas donnée, l'écran explique pourquoi l'application en a besoin avant de la demander.
+- L'appareil photo prend une photo et l'affiche, avec un bouton « Reprendre ».
+- La latitude et la longitude s'affichent sous la photo.
+- Si la position est refusée, un message l'explique, sans écran blanc.
+
+### Ce que j'ai demandé à l'assistant
+
+- De coder les exercices 1 à 5 de la séance 18 : le bouton « + », l'appareil photo, la position et les phrases d'autorisation, en me les expliquant étape par étape.
+
+### Ce que j'ai corrigé ou refusé, et pourquoi
+
+- Au début, la position ne s'affichait pas. J'avais coupé la position d'Amorce au lieu de celle d'Expo Go dans les réglages. J'ai remis la bonne autorisation et les coordonnées sont apparues.
+
+### Ce que je ne sais pas encore expliquer
+
+- À quoi sert `useRef` : je sais qu'il garde le lien vers l'appareil photo pour lui dire de prendre la photo, mais pas encore pourquoi il ne faut pas un `useState`.
+- Pourquoi `await` devant `takePictureAsync` : je comprends qu'il faut attendre la photo, mais je ne saurais pas dire ce qui se passe sans lui.

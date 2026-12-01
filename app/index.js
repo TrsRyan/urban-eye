@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
@@ -111,6 +112,12 @@ export default function Grille() {
           onEndReached={suivante}
           onEndReachedThreshold={0.5}
         />
+        {/* Le bouton « + » : il flotte au-dessus de la grille et mène à /nouvelle */}
+        <Link href="/nouvelle" asChild>
+          <Pressable style={styles.plus} accessibilityLabel="Nouvelle capture">
+            <Text style={styles.textePlus}>+</Text>
+          </Pressable>
+        </Link>
         <StatusBar style="dark" />
       </SafeAreaView>
     </SafeAreaProvider>
@@ -154,5 +161,22 @@ const styles = StyleSheet.create({
     color: couleurs.surface,
     fontFamily: polices.texteGras,
     fontSize: tailles.texte,
+  },
+  plus: {
+    position: 'absolute',
+    right: espace.l,
+    bottom: espace.l,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: couleurs.accent,
+  },
+  textePlus: {
+    color: couleurs.surface,
+    fontFamily: polices.texteGras,
+    fontSize: tailles.grand,
+    lineHeight: tailles.grand + 4,
   },
 });

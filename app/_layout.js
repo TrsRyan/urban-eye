@@ -14,6 +14,8 @@ export default function Layout() {
     >
       {/* La grille a déjà son en-tête (EnTete) : pas de barre */}
       <Stack.Screen name="index" options={{ headerShown: false }} />
+      {/* L'écran de la nouvelle capture : son titre dans la barre */}
+      <Stack.Screen name="nouvelle" options={{ title: 'Nouvelle capture' }} />
     </Stack>
   );
 }

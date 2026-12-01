@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "urban-eye",
+    "name": "Urban Eye Ryan",
     "slug": "urban-eye",
     "scheme": "urbaneye",
     "version": "1.0.0",
@@ -23,7 +23,23 @@
     },
     "plugins": [
       "expo-router",
-      "expo-status-bar"
+      "expo-status-bar",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Urban Eye utilise l'appareil photo pour photographier ce que vous repérez en ville.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Urban Eye note la position de chaque capture pour la placer sur la carte.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false
+        }
+      ]
     ]
   }
 }
