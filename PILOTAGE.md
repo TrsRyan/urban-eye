@@ -118,3 +118,28 @@ Une entrée par séance. Quelques lignes par rubrique : des faits, pas des phras
 
 - À quoi sert `useRef` : je sais qu'il garde le lien vers l'appareil photo pour lui dire de prendre la photo, mais pas encore pourquoi il ne faut pas un `useState`.
 - Pourquoi `await` devant `takePictureAsync` : je comprends qu'il faut attendre la photo, mais je ne saurais pas dire ce qui se passe sans lui.
+
+## Lundi 7 décembre 2026 - Jalon 6, côté serveur : recevoir une capture (séance 17 du 1er décembre, faite en retard)
+
+### Ce que mon serveur fait de plus qu'au début de la séance
+
+- Il refuse toute écriture sans la bonne clé (401), même avec une mauvaise clé.
+- Il contrôle ce qu'il reçoit : titre obligatoire, catégorie dans une liste, position dans ses bornes. Sinon il répond 422 avec un message.
+- Il reçoit la photo en base64, vérifie que c'est vraiment une image (sinon 415), lui donne un nom au hasard et l'enregistre dans `photos/`.
+- Il répond 201 avec la capture créée, qui apparaît en tête de la liste.
+- Le dossier `photos/` n'exécute rien : un fichier `.php` posé dedans donne 403.
+
+### Ce que j'ai demandé à l'assistant
+
+- De faire les exercices 2 à 4 de la séance 17 en local, en m'expliquant chaque étape avant de la faire, et de remplir la liste de sécurité avec des preuves.
+- De réparer MySQL quand il s'est arrêté pendant les tests.
+
+### Ce que j'ai corrigé ou refusé, et pourquoi
+
+- Mon dossier `api/` en ligne sert déjà au devoir des chaises : j'ai refusé d'y mettre le serveur d'Urban Eye. Il ira dans `urban-eye-serveur/`, comme le demande la page.
+- Les tests de refus se font seulement en local : en ligne, trop de refus peuvent faire bloquer l'adresse de toute la classe.
+- MySQL s'est arrêté brutalement. J'ai d'abord fait une copie de la base avant de la réparer.
+
+### Ce que je ne sais pas encore expliquer
+
+- Le base64 et la vérification du vrai type de la photo : je sais que le serveur lit le contenu du fichier au lieu de croire `data:image/jpeg`, mais je ne saurais pas dire précisément comment `finfo` reconnaît une image.
