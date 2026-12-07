@@ -1,55 +1,44 @@
-// Le seul fichier qui parle au serveur.
-// Il traduit chaque contribution reçue dans la forme qu'attendent les écrans.
+// Urban Eye : le SEUL fichier qui parle au serveur.
+// Les écrans ne connaissent ni son adresse ni la forme de ses réponses :
+// ils appellent lireCaptures() et lireCapture(id), et reçoivent des captures
+// dans la forme de l'application (id, titre, lieu, date, categorie, image).
+// Depuis la NT 16 : votre propre serveur. Seul ce fichier a changé.
 
-const BASE = 'https://api-amorce.techniques-graphiques.be';
+// L'adresse de VOTRE api.php, en ligne (https). Sur le téléphone, localhost
+// désignerait le téléphone lui-même, pas votre ordinateur.
+const BASE = 'https://ryan.techniques-graphiques.be/urban-eye-serveur/api/api.php';
 
-// La dernière liste reçue : la fiche y retrouve sa capture
-let memoire = [];
-
-// Une contribution du serveur → une capture de l'application
+// Votre serveur parle déjà la forme de l'application : il ne reste qu'à
+// présenter l'adresse de la photo comme le composant Image l'attend.
 const traduire = (c) => ({
-  id: c.id,
-  titre: c.note || 'Sans titre',
-  lieu: c.lat != null && c.lng != null
-    ? `${c.lat.toFixed(3)}, ${c.lng.toFixed(3)}`
-    : 'Lieu inconnu',
-  // '2026-11-24 12:41:44' → '24/11/2026'
-  date: `${c.taken_at.slice(8, 10)}/${c.taken_at.slice(5, 7)}/${c.taken_at.slice(0, 4)}`,
-  categorie: c.category,
-  image: { uri: c.thumb_url },
-  photo: { uri: c.photo_url },
-  auteur: c.author_pseudo,
-  lat: c.lat,
-  lng: c.lng,
+  ...c,
+  image: { uri: c.image },
+  photo: { uri: c.image },
 });
 
+// Toutes les captures : api.php
 export const lireCaptures = async () => {
-  const reponse = await fetch(`${BASE}/public/contributions?page=1`);
+  const reponse = await fetch(BASE);
   if (!reponse.ok) {
     throw new Error(`Le serveur a répondu ${reponse.status}`);
   }
   const donnees = await reponse.json();
-  memoire = donnees.items.map(traduire);
-  return memoire;
+  return donnees.data.map(traduire);
 };
 
-// Le serveur n'a pas d'adresse pour une seule capture : on cherche dans la liste
+// Une capture : api.php?id=3. Votre serveur a cette route, Amorce ne l'avait pas.
+// 404 : aucune capture avec cet id ; l'écran affiche « Capture introuvable ».
 export const lireCapture = async (id) => {
-  if (memoire.length === 0) {
-    await lireCaptures();
+  const reponse = await fetch(`${BASE}?id=${encodeURIComponent(id)}`);
+  if (reponse.status === 404 || reponse.status === 400) {
+    return null;
   }
-  return memoire.find(c => String(c.id) === String(id)) ?? null;
-};
-
-// Bonus : la page suivante (Amorce en sert 24 par page).
-// Les nouvelles captures s'ajoutent à la mémoire ; derniere dit s'il en reste.
-export const lirePage = async (page) => {
-  const reponse = await fetch(`${BASE}/public/contributions?page=${page}`);
   if (!reponse.ok) {
     throw new Error(`Le serveur a répondu ${reponse.status}`);
   }
   const donnees = await reponse.json();
-  const nouvelles = donnees.items.map(traduire);
-  memoire = [...memoire, ...nouvelles];
-  return { captures: nouvelles, derniere: page >= donnees.pages };
+  return traduire(donnees.data);
 };
+
+// Le serveur renvoie toutes les captures d'un coup : il n'y a pas de page suivante.
+export const lirePage = async () => ({ captures: [], derniere: true });
