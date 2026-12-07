@@ -9,7 +9,7 @@ ou une commande et la réponse obtenue. Un point coché sans preuve ne compte pa
 
 | # | Point | Coché | Preuve |
 |---|---|---|---|
-| 1 | Le mot de passe de la base n'est pas dans le dépôt, ni dans son historique | [ ] | |
+| 1 | Le mot de passe de la base n'est pas dans le dépôt, ni dans son historique | [x] | `git log --all -p -- ':!SECURITE.md' \| grep -c "mot_de_passe = '"` : `1`, le modèle `identifiants.exemple.php` (`$mot_de_passe = '';`, vide) ; `git ls-files \| grep -c "identifiants.php$"` : `0` ; `serveur/api/.gitignore`, ligne 2 : `identifiants.php` |
 | 2 | La clé d'écriture n'est pas dans le dépôt | [ ] | |
 | 3 | Toute requête qui contient une donnée reçue est préparée | [x] | `serveur/api/api.php`, lignes 178 (INSERT), 198, 215, 236 : `$pdo->prepare(...)` puis `execute(array(...))` ; `connexion.php`, ligne 18 : `PDO::ATTR_EMULATE_PREPARES => false` |
 | 4 | Ce qui entre est contrôlé : titre, catégorie (liste blanche), position | [x] | `api.php`, lignes 122 (titre), 126 (`in_array` sur `stickers, enseignes, graff, wtf`), 139-141 (bornes lat/lng) ; `curl` avec `sans-titre.json`, `categorie-inconnue.json`, `position-impossible.json` : `HTTP 422` trois fois, trois messages |
@@ -22,7 +22,7 @@ ou une commande et la réponse obtenue. Un point coché sans preuve ne compte pa
 
 ## Preuves restantes
 
-- Points 1 et 2 : après le commit du dossier `serveur/` et la mise de la clé de l'application dans `.env`.
+- Point 2 : après la mise de la clé de l'application dans `.env` (séance 19).
 - Points 9 et 10 : après la mise en ligne du serveur.
 
 ## Exemples de preuves
