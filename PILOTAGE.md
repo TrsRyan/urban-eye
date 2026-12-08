@@ -143,3 +143,29 @@ Une entrée par séance. Quelques lignes par rubrique : des faits, pas des phras
 ### Ce que je ne sais pas encore expliquer
 
 - Le base64 et la vérification du vrai type de la photo : je sais que le serveur lit le contenu du fichier au lieu de croire `data:image/jpeg`, mais je ne saurais pas dire précisément comment `finfo` reconnaît une image.
+
+## Mardi 8 décembre 2026 - Jalon 6 : envoyer une capture (séance 19 du 1er décembre, faite en retard)
+
+### Ce que mon application fait de plus qu'au début de la séance
+
+- L'adresse de mon serveur et la clé d'écriture sont dans `.env`, hors de GitHub.
+- Sous la photo et la position, un formulaire : titre, catégorie, lieu. « Envoyer » reste grisé tant qu'il manque le titre ou la catégorie.
+- « Envoyer » envoie la photo, la position et le formulaire à mon serveur en ligne. Une roue tourne pendant l'envoi, et le bouton est désactivé pour ne pas envoyer deux fois.
+- Au retour sur la grille, elle se recharge toute seule : la nouvelle capture est en tête.
+- Si l'envoi échoue (testé en mode avion), un message s'affiche au-dessus du bouton et le formulaire reste rempli.
+
+### Ce que j'ai demandé à l'assistant
+
+- De faire les exercices 1 à 5 de la séance 19 en m'expliquant chaque étape avant de la faire.
+- De relire la page du cours avant d'écrire le code, pour ne rien inventer.
+
+### Ce que j'ai corrigé ou refusé, et pourquoi
+
+- L'assistant avait installé ESLint en lançant un contrôle : je lui ai fait tout annuler, parce que le cours ne le demande pas et que ça n'avait rien à faire dans le commit.
+- L'assistant avait oublié d'afficher le message d'erreur et la roue de l'exercice 3 : c'est corrigé après relecture de la page.
+- J'ai renommé la variable de la clé en `EXPO_PUBLIC_CLE_API`, comme dans le cours.
+- Le test d'échec se fait en mode avion : des refus répétés vers le serveur en ligne peuvent faire bloquer l'adresse de toute la classe.
+
+### Ce que je ne sais pas encore expliquer
+
+- `useFocusEffect` et `useCallback` : je vois que la grille se recharge au retour, mais je ne saurais pas dire pourquoi `useEffect` ne suffit pas, ni pourquoi sans `useCallback` la grille redemanderait les captures sans fin.

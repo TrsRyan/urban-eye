@@ -1,11 +1,13 @@
 import { useRef, useState } from 'react';
-import { ActivityIndicator, Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { router } from 'expo-router';
 import { CameraView, useCameraPermissions } from 'expo-camera';
+import { envoyerCapture } from '../src/api';
 import { lirePosition } from '../src/position';
-import { couleurs, espace, polices, rayon, tailles } from '../src/theme';
+import { categories, couleurs, espace, polices, rayon, tailles } from '../src/theme';
 
 // L'écran « Nouvelle capture » : son adresse est /nouvelle.
-// Aujourd'hui : la photo et la position. Rien ne part vers le serveur.
+// La photo, la position, et le formulaire : titre, catégorie, lieu.
 export default function NouvelleCapture() {
   // L'autorisation de l'appareil photo : null tant que le téléphone n'a pas répondu
   const [permission, demander] = useCameraPermissions();
@@ -14,13 +16,25 @@ export default function NouvelleCapture() {
   const appareil = useRef(null);
   // L'appareil est-il prêt à prendre une photo ?
   const [pret, setPret] = useState(false);
-  // La photo prise : null tant qu'il n'y en a pas, puis { uri }
+  // La photo prise : null tant qu'il n'y en a pas, puis { uri, base64 }
   const [photo, setPhoto] = useState(null);
 
   // La position : null, puis { lat, lng }
   const [position, setPosition] = useState(null);
   // Où en est la position : 'attente', 'recherche', 'ok', 'refusee' ou 'erreur'
   const [etatPosition, setEtatPosition] = useState('attente');
+
+  // Le formulaire : chaque champ a son état, et le champ affiche cet état
+  const [titre, setTitre] = useState('');
+  const [categorie, setCategorie] = useState(null);
+  const [lieu, setLieu] = useState('');
+
+  // Peut-on envoyer ? Un titre, une catégorie, et la position n'est plus en recherche
+  const complet = titre.trim() !== '' && categorie !== null && etatPosition !== 'recherche';
+
+  // Où en est l'envoi : 'attente', 'envoi' ou 'erreur' ; et le message d'erreur
+  const [etatEnvoi, setEtatEnvoi] = useState('attente');
+  const [message, setMessage] = useState('');
 
   // Relever la position, par position.js
   const relever = async () => {
@@ -42,12 +56,28 @@ export default function NouvelleCapture() {
 
   // Prendre la photo, puis relever la position pendant que l'aperçu s'affiche
   const prendre = async () => {
-    const resultat = await appareil.current.takePictureAsync({ quality: 0.6 });
-    setPhoto({ uri: resultat.uri });
+    // base64 : la photo en texte, pour voyager dans le JSON
+    const resultat = await appareil.current.takePictureAsync({ quality: 0.5, base64: true });
+    setPhoto({ uri: resultat.uri, base64: resultat.base64 });
     relever();
   };
 
-  // Tout effacer et revenir à l'appareil photo
+  // Envoyer la capture, par api.js. Réussi : retour à la grille.
+  // Raté : un message, et le formulaire reste rempli pour réessayer.
+  const envoyer = async () => {
+    setEtatEnvoi('envoi');
+    try {
+      await envoyerCapture({ titre: titre.trim(), categorie, lieu: lieu.trim(), photo, position });
+      router.back();
+    } catch (erreur) {
+      console.log('Envoi :', erreur.message);
+      setMessage(erreur.message);
+      setEtatEnvoi('erreur');
+    }
+  };
+
+  // Effacer la photo et la position, et revenir à l'appareil photo.
+  // Le formulaire, lui, reste rempli.
   const reprendre = () => {
     setPhoto(null);
     setPosition(null);
@@ -107,9 +137,14 @@ export default function NouvelleCapture() {
     );
   }
 
-  // 4. La photo est prise : l'aperçu et la position
+  // 4. La photo est prise : l'aperçu, la position et le formulaire
   return (
-    <ScrollView style={styles.ecran} contentContainerStyle={styles.contenu}>
+    <ScrollView
+      style={styles.ecran}
+      contentContainerStyle={styles.contenu}
+      keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets
+    >
       <Image source={photo} style={styles.apercu} />
 
       <View style={styles.position}>
@@ -142,8 +177,62 @@ export default function NouvelleCapture() {
         )}
       </View>
 
-      <Pressable onPress={reprendre} style={styles.bouton}>
-        <Text style={styles.texteBouton}>Reprendre</Text>
+      <View style={styles.formulaire}>
+        <Text style={styles.etiquette}>Titre</Text>
+        <TextInput
+          value={titre}
+          onChangeText={setTitre}
+          placeholder="Ce que vous avez repéré"
+          placeholderTextColor={couleurs.texteDoux}
+          maxLength={200}
+          style={styles.champ}
+        />
+
+        <Text style={styles.etiquette}>Catégorie</Text>
+        <View style={styles.categories}>
+          {Object.keys(categories).map(cle => {
+            const choisie = cle === categorie;
+            const c = categories[cle];
+            return (
+              <Pressable
+                key={cle}
+                onPress={() => setCategorie(cle)}
+                style={[styles.categorie, choisie && { backgroundColor: c.couleur, borderColor: c.couleur }]}
+              >
+                <Text style={[styles.texteCategorie, choisie && { color: c.encre }]}>{c.label}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+
+        <Text style={styles.etiquette}>Lieu (facultatif)</Text>
+        <TextInput
+          value={lieu}
+          onChangeText={setLieu}
+          placeholder="Rue Haute, Bruxelles"
+          placeholderTextColor={couleurs.texteDoux}
+          maxLength={200}
+          style={styles.champ}
+        />
+      </View>
+
+      {etatEnvoi === 'erreur' && (
+        <Text style={styles.erreur}>La capture n'est pas partie : {message}</Text>
+      )}
+
+      {/* Désactivé pendant l'envoi : deux touchers ne font pas deux captures */}
+      <Pressable
+        onPress={envoyer}
+        disabled={!complet || etatEnvoi === 'envoi'}
+        style={[styles.bouton, (!complet || etatEnvoi === 'envoi') && styles.inactif]}
+      >
+        {etatEnvoi === 'envoi'
+          ? <ActivityIndicator color={couleurs.surface} />
+          : <Text style={styles.texteBouton}>Envoyer</Text>}
+      </Pressable>
+
+      <Pressable onPress={reprendre} style={styles.boutonDiscret}>
+        <Text style={styles.texteDiscret}>Reprendre la photo</Text>
       </Pressable>
     </ScrollView>
   );
@@ -230,6 +319,52 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: espace.s,
+  },
+  formulaire: {
+    gap: espace.s,
+    padding: espace.m,
+    borderRadius: rayon,
+    backgroundColor: couleurs.surface,
+  },
+  etiquette: {
+    color: couleurs.texte,
+    fontFamily: polices.texteGras,
+    fontSize: tailles.petit,
+  },
+  champ: {
+    marginBottom: espace.s,
+    paddingVertical: espace.s,
+    paddingHorizontal: espace.m,
+    borderWidth: 1,
+    borderColor: couleurs.texteDoux,
+    borderRadius: rayon,
+    color: couleurs.texte,
+    fontFamily: polices.texte,
+    fontSize: tailles.texte,
+  },
+  categories: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: espace.s,
+    marginBottom: espace.s,
+  },
+  categorie: {
+    paddingVertical: espace.s,
+    paddingHorizontal: espace.m,
+    borderWidth: 1,
+    borderColor: couleurs.texte,
+    borderRadius: 999,
+  },
+  texteCategorie: {
+    color: couleurs.texte,
+    fontFamily: polices.texteGras,
+    fontSize: tailles.petit,
+  },
+  erreur: {
+    color: couleurs.texte,
+    fontFamily: polices.texteGras,
+    fontSize: tailles.texte,
+    textAlign: 'center',
   },
   coordonnees: {
     color: couleurs.texte,
