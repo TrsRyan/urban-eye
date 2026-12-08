@@ -2,7 +2,7 @@
 
 Prénom : Ryan
 Backend : PHP et MySQL
-Adresse du serveur en ligne : (à compléter à la mise en ligne)
+Adresse du serveur en ligne : https://ryan.techniques-graphiques.be/urban-eye-serveur/api/api.php
 
 Cochez un point (`[x]`) seulement quand sa preuve est écrite à côté : un fichier et un numéro de ligne,
 ou une commande et la réponse obtenue. Un point coché sans preuve ne compte pas.
@@ -17,13 +17,12 @@ ou une commande et la réponse obtenue. Un point coché sans preuve ne compte pa
 | 6 | Le type réel d'un fichier reçu est vérifié, et sa taille limitée | [x] | `api.php`, lignes 165-168 (`finfo` lit le contenu, pas ce qu'annonce l'envoyeur) et 155-157 (8 Mo au plus) ; `curl` avec `pas-une-image.json` (du texte annoncé `image/jpeg`) : `HTTP 415` |
 | 7 | Le nom d'un fichier reçu est choisi par le serveur | [x] | `api.php`, ligne 171 : `bin2hex(random_bytes(8))` ; la capture créée par le test 7 a reçu `5d8d14f6ed3c7410.jpg`, un nom que l'envoyeur n'a pas choisi |
 | 8 | Le dossier des photos n'exécute rien | [x] | `serveur/photos/.htaccess` : `Require all denied` sur `.php`, `.phtml`, `.phar`... ; un `piege.php` posé dans `photos/` : `HTTP 403` (supprimé ensuite) |
-| 9 | Une erreur en ligne ne montre ni message de la base, ni chemin de fichier | [ ] | |
-| 10 | Tout passe en https | [ ] | |
+| 9 | Une erreur en ligne ne montre ni message de la base, ni chemin de fichier | [x] | `serveur/api/connexion.php`, lignes 29-32 : le détail de l'erreur MySQL n'est ajouté que si l'hôte est `localhost` ou `127.0.0.1` ; en ligne, `curl -A UrbanEye-test "https://ryan.techniques-graphiques.be/urban-eye-serveur/api/api.php?id=999"` : `{"erreur": "Aucune capture avec cet id"}`, code 404, sans chemin ni détail |
+| 10 | Tout passe en https | [x] | `src/api.js`, ligne 9 : `BASE = 'https://ryan.techniques-graphiques.be/...'` ; les adresses `image` renvoyées par le serveur en ligne commencent par `https://` ; le test 7 en ligne est passé en `https` : `HTTP/1.1 201 Created`. Limite : le serveur répond aussi en `http`, l'application n'y passe jamais |
 
 ## Preuves restantes
 
 - Point 2 : après la mise de la clé de l'application dans `.env` (séance 19).
-- Points 9 et 10 : après la mise en ligne du serveur.
 
 ## Exemples de preuves
 
