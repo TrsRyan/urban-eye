@@ -1,9 +1,9 @@
 import { useCallback, useState } from 'react';
 import { Link, useFocusEffect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { lireCaptures, lirePage } from '../src/api';
+import { lireCaptures } from '../src/api';
 import { couleurs, espace, polices, tailles } from '../src/theme';
 import Carte from '../src/components/Carte';
 import EnTete from '../src/components/EnTete';
@@ -34,35 +34,16 @@ export default function Grille() {
     charger();
   };
 
-  // Bonus 1 : tirer la liste vers le bas pour la recharger
+  // Bonus : tirer la grille vers le bas pour la recharger
   const [rafraichit, setRafraichit] = useState(false);
   const rafraichir = async () => {
     setRafraichit(true);
     try {
       setCaptures(await lireCaptures());
-      setPage(1);
-      setDerniere(false);
     } catch (erreur) {
       console.log('Erreur :', erreur.message);
     }
     setRafraichit(false);
-  };
-
-  // Bonus 2 : en bas de la liste, la page suivante
-  const [page, setPage] = useState(1);
-  const [derniere, setDerniere] = useState(false);
-  const suivante = async () => {
-    if (derniere || rafraichit) {
-      return;
-    }
-    try {
-      const resultat = await lirePage(page + 1);
-      setCaptures(avant => [...avant, ...resultat.captures]);
-      setPage(page + 1);
-      setDerniere(resultat.derniere);
-    } catch (erreur) {
-      console.log('Erreur :', erreur.message);
-    }
   };
 
   // Chaque fois que la grille revient à l'écran : à l'ouverture,
@@ -77,6 +58,10 @@ export default function Grille() {
   const visibles = filtre === 'tout'
     ? captures
     : captures.filter(capture => capture.categorie === filtre);
+
+  // Deux colonnes, une carte sur deux dans chacune : la première à gauche, la deuxième à droite...
+  const gauche = visibles.filter((_, i) => i % 2 === 0);
+  const droite = visibles.filter((_, i) => i % 2 === 1);
 
   if (etat === 'chargement') {
     return (
@@ -101,27 +86,25 @@ export default function Grille() {
   return (
     <SafeAreaProvider>
       <SafeAreaView style={styles.ecran}>
-        <FlatList
-          data={visibles}
-          keyExtractor={capture => String(capture.id)}
-          numColumns={2}
-          columnWrapperStyle={styles.ligne}
+        <ScrollView
           contentContainerStyle={styles.contenu}
-          ListHeaderComponent={
-            <>
-              <EnTete nombre={visibles.length} />
-              <Filtres actif={filtre} onChoisir={setFiltre} />
-            </>
-          }
-          ListEmptyComponent={
+          refreshControl={<RefreshControl refreshing={rafraichit} onRefresh={rafraichir} />}
+        >
+          <EnTete />
+          <Filtres actif={filtre} onChoisir={setFiltre} />
+          {visibles.length === 0 ? (
             <Text style={styles.message}>Aucune capture dans cette catégorie.</Text>
-          }
-          renderItem={({ item }) => <Carte capture={item} />}
-          refreshing={rafraichit}
-          onRefresh={rafraichir}
-          onEndReached={suivante}
-          onEndReachedThreshold={0.5}
-        />
+          ) : (
+            <View style={styles.colonnes}>
+              <View style={styles.colonne}>
+                {gauche.map(capture => <Carte key={capture.id} capture={capture} />)}
+              </View>
+              <View style={styles.colonne}>
+                {droite.map(capture => <Carte key={capture.id} capture={capture} />)}
+              </View>
+            </View>
+          )}
+        </ScrollView>
         {/* Le bouton « + » : il flotte au-dessus de la grille et mène à /nouvelle */}
         <Link href="/nouvelle" asChild>
           <Pressable style={styles.plus} accessibilityLabel="Nouvelle capture">
@@ -140,12 +123,17 @@ const styles = StyleSheet.create({
     backgroundColor: couleurs.fond,
   },
   contenu: {
-    gap: espace.m,
-    paddingHorizontal: espace.m,
-    paddingBottom: espace.l,
+    paddingHorizontal: espace.page,
+    paddingBottom: espace.l * 3,
   },
-  ligne: {
-    justifyContent: 'space-between',
+  colonnes: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: espace.colonne,
+  },
+  colonne: {
+    flex: 1,
+    gap: espace.m,
   },
   centre: {
     flex: 1,
@@ -162,19 +150,19 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   bouton: {
-    paddingVertical: espace.s,
-    paddingHorizontal: espace.m,
-    borderRadius: 999,
+    paddingVertical: 15,
+    paddingHorizontal: espace.l,
+    borderRadius: 100,
     backgroundColor: couleurs.accent,
   },
   texteBouton: {
-    color: couleurs.surface,
-    fontFamily: polices.texteGras,
+    color: couleurs.blanc,
+    fontFamily: polices.texte,
     fontSize: tailles.texte,
   },
   plus: {
     position: 'absolute',
-    right: espace.l,
+    right: espace.page,
     bottom: espace.l,
     width: 60,
     height: 60,
@@ -184,8 +172,8 @@ const styles = StyleSheet.create({
     backgroundColor: couleurs.accent,
   },
   textePlus: {
-    color: couleurs.surface,
-    fontFamily: polices.texteGras,
+    color: couleurs.blanc,
+    fontFamily: polices.texte,
     fontSize: tailles.grand,
     lineHeight: tailles.grand + 4,
   },

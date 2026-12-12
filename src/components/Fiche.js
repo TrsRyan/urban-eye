@@ -1,24 +1,29 @@
 import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { couleurs, espace, polices, rayon, tailles } from '../theme';
-import Pastille from './Pastille';
+import { categories, couleurs, espace, polices, tailles } from '../theme';
+import Etiquette from './Etiquette';
 
-// La fiche complète d'une capture : grande photo, catégorie, titre, lieu, date et auteur.
+// La fiche d'une capture, comme l'écran « detail-screen » de la maquette :
+// la grande photo, le titre souligné, puis les étiquettes (catégorie, date, lieu, largeur, auteur).
 const Fiche = ({ capture }) => {
+  const categorie = categories[capture.categorie];
+
   return (
     <ScrollView style={styles.ecran} contentContainerStyle={styles.contenu}>
-      <View style={styles.cadre}>
-        <Image source={capture.photo} style={styles.image} />
-      </View>
+      <Image source={capture.photo} style={styles.photo} />
 
-      <Pastille categorie={capture.categorie} />
-      <Text style={styles.titre}>{capture.titre}</Text>
-      <Text style={styles.infos}>
-        {capture.lieu} · {capture.date}
-      </Text>
-      {capture.largeur !== null && capture.largeur !== undefined && (
-        <Text style={styles.infos}>Largeur : {capture.largeur} cm</Text>
-      )}
-      <Text style={styles.infos}>Par {capture.auteur}</Text>
+      <View style={styles.corps}>
+        <Text style={styles.titre}>{capture.titre}</Text>
+
+        <View style={styles.etiquettes}>
+          <Etiquette texte={categorie?.label ?? capture.categorie} forme={categorie?.forme} remplie />
+          <Etiquette texte={capture.date} remplie />
+          <Etiquette texte={capture.lieu} remplie />
+          {capture.largeur !== null && capture.largeur !== undefined && (
+            <Etiquette texte={`Largeur : ${capture.largeur} cm`} remplie />
+          )}
+          <Etiquette texte={`Par ${capture.auteur}`} remplie />
+        </View>
+      </View>
     </ScrollView>
   );
 };
@@ -29,28 +34,29 @@ const styles = StyleSheet.create({
     backgroundColor: couleurs.fond,
   },
   contenu: {
-    gap: espace.m,
-    padding: espace.m,
+    paddingBottom: espace.page,
   },
-  cadre: {
+  photo: {
     width: '100%',
-    aspectRatio: 4 / 5,
-    overflow: 'hidden',
-    borderRadius: rayon,
+    height: 520,
   },
-  image: {
-    width: '100%',
-    height: '100%',
+  corps: {
+    gap: 12,
+    paddingTop: espace.page,
+    paddingHorizontal: espace.page,
   },
   titre: {
     color: couleurs.texte,
     fontFamily: polices.titre,
     fontSize: tailles.grand,
+    textDecorationLine: 'underline',
   },
-  infos: {
-    color: couleurs.texteDoux,
-    fontFamily: polices.texte,
-    fontSize: tailles.texte,
+  etiquettes: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    rowGap: 6,
+    // 4 px de séparation puis 12 px d'écart, comme dans la maquette
+    marginTop: 16,
   },
 });
 

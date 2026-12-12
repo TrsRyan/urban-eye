@@ -2,7 +2,8 @@ import { useEffect } from 'react';
 import { Stack } from 'expo-router';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
-import { couleurs, polices } from '../src/theme';
+import { couleurs, polices, tailles } from '../src/theme';
+import BoutonRetour from '../src/components/BoutonRetour';
 
 // L'écran de démarrage reste affiché tant que les polices ne sont pas chargées :
 // pas de premier écran dans la police du téléphone, puis un saut vers la nôtre.
@@ -33,15 +34,20 @@ export default function Layout() {
       screenOptions={{
         headerStyle: { backgroundColor: couleurs.fond },
         headerTintColor: couleurs.texte,
-        headerTitleStyle: { fontFamily: polices.titre },
+        headerTitleStyle: { fontFamily: polices.titre, fontSize: tailles.texte },
         headerShadowVisible: false,
-        headerBackTitle: 'Captures',
+        headerTitleAlign: 'center',
       }}
     >
       {/* La grille a déjà son en-tête (EnTete) : pas de barre */}
       <Stack.Screen name="index" options={{ headerShown: false }} />
-      {/* L'écran de la nouvelle capture : son titre dans la barre */}
+      {/* « Nouvelle capture » règle sa barre elle-même : pas de barre sur l'appareil photo, un titre sur le formulaire */}
       <Stack.Screen name="nouvelle" options={{ title: 'Nouvelle capture' }} />
+      {/* La fiche : le bouton retour rond de la maquette à la place de la flèche du téléphone */}
+      <Stack.Screen
+        name="capture/[id]"
+        options={{ title: 'Capture', headerBackVisible: false, headerLeft: () => <BoutonRetour /> }}
+      />
     </Stack>
   );
 }

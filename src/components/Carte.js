@@ -1,25 +1,27 @@
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Image, Pressable, StyleSheet, Text } from 'react-native';
 import { Link } from 'expo-router';
-import { couleurs, espace, polices, rayon, tailles } from '../theme';
-import Pastille from './Pastille';
+import { categories, couleurs, espace, polices, tailles } from '../theme';
 
-// La carte d'une capture : sa photo, sa catégorie, son titre, son lieu et sa date.
-// Toucher la carte ouvre sa fiche (/capture/<id>).
+// La carte d'une capture dans la grille : sa photo (angles droits, à son format),
+// puis sa légende centrée. Toucher la carte ouvre sa fiche (/capture/<id>).
+// La hauteur suit celle de la photo : c'est ce qui donne deux colonnes inégales.
 const Carte = ({ capture }) => {
+  // Le format de la photo, connu quand elle est chargée ; en attendant, celui d'une carte moyenne
+  const [format, setFormat] = useState(170.5 / 228);
+
   return (
     <Link href={`/capture/${capture.id}`} asChild>
       <Pressable style={styles.carte}>
-        <View style={styles.cadre}>
-          <Image source={capture.image} style={styles.image} />
-        </View>
-
-        <View style={styles.contenu}>
-          <Pastille categorie={capture.categorie} />
-          <Text style={styles.titre}>{capture.titre}</Text>
-          <Text style={styles.infos}>
-            {capture.lieu} · {capture.date}
-          </Text>
-        </View>
+        <Image
+          source={capture.image}
+          style={[styles.image, { aspectRatio: format }]}
+          onLoad={e => setFormat(e.nativeEvent.source.width / e.nativeEvent.source.height)}
+        />
+        <Text style={styles.legende} numberOfLines={1}>{capture.titre}</Text>
+        <Text style={[styles.legende, styles.categorie]} numberOfLines={1}>
+          {categories[capture.categorie]?.label ?? capture.categorie}
+        </Text>
       </Pressable>
     </Link>
   );
@@ -27,31 +29,23 @@ const Carte = ({ capture }) => {
 
 const styles = StyleSheet.create({
   carte: {
-    width: '48%',
-    overflow: 'hidden',
-    borderRadius: rayon,
-    backgroundColor: couleurs.surface,
-  },
-  cadre: {
-    aspectRatio: 4 / 5,
+    gap: espace.s,
+    alignItems: 'center',
   },
   image: {
     width: '100%',
-    height: '100%',
   },
-  contenu: {
-    gap: espace.s,
-    padding: espace.s,
-  },
-  titre: {
+  legende: {
+    width: '100%',
     color: couleurs.texte,
-    fontFamily: polices.titre,
-    fontSize: tailles.titre,
-  },
-  infos: {
-    color: couleurs.texteDoux,
     fontFamily: polices.texte,
     fontSize: tailles.petit,
+    lineHeight: 16,
+    textAlign: 'center',
+  },
+  categorie: {
+    marginTop: -espace.s,
+    color: couleurs.texteDoux,
   },
 });
 

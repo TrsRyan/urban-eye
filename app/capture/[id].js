@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { Link, Stack, useLocalSearchParams } from 'expo-router';
 import { lireCapture } from '../../src/api';
-import { couleurs, espace, polices, tailles } from '../../src/theme';
+import { couleurs, crenage, espace, polices, tailles } from '../../src/theme';
 import Fiche from '../../src/components/Fiche';
 
 export default function EcranCapture() {
@@ -35,12 +35,7 @@ export default function EcranCapture() {
     );
   }
 
-  return (
-    <>
-      <Stack.Screen options={{ title: capture.titre }} />
-      <Fiche capture={capture} />
-    </>
-  );
+  return <Fiche capture={capture} />;
 }
 
 const styles = StyleSheet.create({
@@ -56,6 +51,7 @@ const styles = StyleSheet.create({
     color: couleurs.texte,
     fontFamily: polices.titre,
     fontSize: tailles.grand,
+    letterSpacing: crenage.titre,
   },
   texte: {
     color: couleurs.texteDoux,
@@ -63,8 +59,9 @@ const styles = StyleSheet.create({
     fontSize: tailles.texte,
   },
   lien: {
-    color: couleurs.accent,
-    fontFamily: polices.texteGras,
+    color: couleurs.texte,
+    fontFamily: polices.texte,
     fontSize: tailles.texte,
+    textDecorationLine: 'underline',
   },
 });

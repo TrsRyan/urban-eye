@@ -1,14 +1,18 @@
 import { useRef, useState } from 'react';
 import { ActivityIndicator, Image, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import { CameraView, useCameraPermissions } from 'expo-camera';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { envoyerCapture } from '../src/api';
 import { lirePosition } from '../src/position';
-import { categories, couleurs, espace, polices, rayon, tailles } from '../src/theme';
+import { categories, couleurs, crenage, espace, polices, rayonEtiquette, tailles } from '../src/theme';
+import Etiquette from '../src/components/Etiquette';
 
 // L'écran « Nouvelle capture » : son adresse est /nouvelle.
-// La photo, la position, et le formulaire : titre, catégorie, lieu.
+// Trois états, dessinés comme la maquette : l'autorisation, l'appareil photo, puis le formulaire.
 export default function NouvelleCapture() {
+  const marges = useSafeAreaInsets();
+
   // L'autorisation de l'appareil photo : null tant que le téléphone n'a pas répondu
   const [permission, demander] = useCameraPermissions();
 
@@ -91,46 +95,61 @@ export default function NouvelleCapture() {
 
   // 1. Le téléphone n'a pas encore répondu : un écran vide, sans clignotement
   if (permission === null) {
-    return <View style={styles.ecran} />;
+    return (
+      <>
+        <Stack.Screen options={{ headerShown: false }} />
+        <View style={styles.ecran} />
+      </>
+    );
   }
 
-  // 2. Pas (encore) d'autorisation : on explique AVANT de demander
+  // 2. Pas (encore) d'autorisation : on explique AVANT de demander (écran « permission-screen »)
   if (!permission.granted) {
     return (
-      <View style={[styles.ecran, styles.centre]}>
-        <Text style={styles.titre}>L'appareil photo</Text>
-        <Text style={styles.message}>
-          Urban Eye a besoin de l'appareil photo pour photographier ce que vous repérez en ville.
-        </Text>
-        {permission.canAskAgain ? (
-          // 2a. Le téléphone peut encore poser la question
-          <Pressable onPress={demander} style={styles.bouton}>
-            <Text style={styles.texteBouton}>Autoriser l'appareil photo</Text>
-          </Pressable>
-        ) : (
-          // 2b. Refusé pour de bon : seul l'utilisateur peut revenir en arrière, dans les réglages
-          <>
-            <Text style={styles.message}>Vous l'avez refusé : autorisez-le dans les réglages du téléphone.</Text>
-            <Pressable onPress={() => Linking.openSettings()} style={styles.bouton}>
-              <Text style={styles.texteBouton}>Ouvrir les réglages</Text>
+      <View style={[styles.ecran, styles.autorisation, { paddingTop: marges.top, paddingBottom: marges.bottom }]}>
+        <Stack.Screen options={{ headerShown: false }} />
+        <Text style={styles.logoGrand}>Oooh.</Text>
+
+        <View style={styles.explication}>
+          <Text style={styles.titre}>Accès à l'appareil photo</Text>
+          <Text style={styles.phrase}>
+            Oooh a besoin de votre appareil photo pour capturer ce que vous repérez dans la rue. Les photos sont prises en direct uniquement.
+          </Text>
+          {permission.canAskAgain ? (
+            // 2a. Le téléphone peut encore poser la question
+            <Pressable onPress={demander} style={[styles.boutonPrincipal, styles.espaceHaut]}>
+              <Text style={styles.texteBoutonPrincipal}>Continuer</Text>
             </Pressable>
-          </>
-        )}
+          ) : (
+            // 2b. Refusé pour de bon : seul l'utilisateur peut revenir en arrière, dans les réglages
+            <>
+              <Text style={styles.phrase}>Vous l'avez refusé : autorisez-le dans les réglages du téléphone.</Text>
+              <Pressable onPress={() => Linking.openSettings()} style={[styles.boutonPrincipal, styles.espaceHaut]}>
+                <Text style={styles.texteBoutonPrincipal}>Ouvrir les réglages</Text>
+              </Pressable>
+            </>
+          )}
+        </View>
       </View>
     );
   }
 
-  // 3. Autorisé, pas encore de photo : l'appareil photo, et le déclencheur par-dessus
+  // 3. Autorisé, pas encore de photo : l'appareil photo plein écran (écran « camera-screen »)
   if (photo === null) {
     return (
       <View style={styles.appareil}>
+        <Stack.Screen options={{ headerShown: false }} />
         <CameraView
           ref={appareil}
           style={StyleSheet.absoluteFill}
           facing="back"
           onCameraReady={() => setPret(true)}
         />
-        {/* CameraView n'accepte pas d'enfants : le déclencheur est posé par-dessus */}
+        {/* CameraView n'accepte pas d'enfants : le logo, « Explorer » et le déclencheur sont posés par-dessus */}
+        <Text style={[styles.logo, { top: marges.top }]}>Oooh.</Text>
+        <Pressable onPress={() => router.back()} style={styles.explorer}>
+          <Text style={styles.texteEtiquette}>Explorer</Text>
+        </Pressable>
         <Pressable
           onPress={prendre}
           disabled={!pret}
@@ -141,14 +160,27 @@ export default function NouvelleCapture() {
     );
   }
 
-  // 4. La photo est prise : l'aperçu, la position et le formulaire
+  // 4. La photo est prise : l'aperçu, la position et le formulaire (écran « new-capture-screen--form »)
   return (
     <ScrollView
       style={styles.ecran}
-      contentContainerStyle={styles.contenu}
+      contentContainerStyle={[styles.contenu, { paddingBottom: marges.bottom + espace.m }]}
       keyboardShouldPersistTaps="handled"
       automaticallyAdjustKeyboardInsets
     >
+      {/* La barre : le titre de l'écran, et « Reprendre » à la place du retour, comme « Retake » dans la maquette */}
+      <Stack.Screen
+        options={{
+          title: 'Nouvelle capture',
+          headerBackVisible: false,
+          headerLeft: () => (
+            <Pressable onPress={reprendre}>
+              <Text style={styles.reprendre}>Reprendre</Text>
+            </Pressable>
+          ),
+        }}
+      />
+
       <Image source={photo} style={styles.apercu} />
 
       <View style={styles.position}>
@@ -159,67 +191,70 @@ export default function NouvelleCapture() {
           </View>
         )}
         {etatPosition === 'ok' && (
-          <Text style={styles.coordonnees}>
-            Latitude {position.lat.toFixed(5)}{'\n'}Longitude {position.lng.toFixed(5)}
+          <Text style={styles.message}>
+            Latitude {position.lat.toFixed(5)} · Longitude {position.lng.toFixed(5)}
           </Text>
         )}
         {etatPosition === 'refusee' && (
           <>
             <Text style={styles.message}>Position non relevée : vous avez refusé l'accès à la position.</Text>
-            <Pressable onPress={() => Linking.openSettings()} style={styles.boutonDiscret}>
-              <Text style={styles.texteDiscret}>Ouvrir les réglages</Text>
+            <Pressable onPress={() => Linking.openSettings()}>
+              <Text style={styles.lien}>Ouvrir les réglages</Text>
             </Pressable>
           </>
         )}
         {etatPosition === 'erreur' && (
           <>
             <Text style={styles.message}>Position introuvable : la localisation est-elle activée ?</Text>
-            <Pressable onPress={relever} style={styles.boutonDiscret}>
-              <Text style={styles.texteDiscret}>Réessayer</Text>
+            <Pressable onPress={relever}>
+              <Text style={styles.lien}>Réessayer</Text>
             </Pressable>
           </>
         )}
       </View>
 
-      <View style={styles.formulaire}>
-        <Text style={styles.etiquette}>Titre</Text>
+      <View style={styles.champ}>
+        <Text style={styles.intitule}>Titre</Text>
         <TextInput
           value={titre}
           onChangeText={setTitre}
           placeholder="Ce que vous avez repéré"
           placeholderTextColor={couleurs.texteDoux}
           maxLength={200}
-          style={styles.champ}
+          style={styles.saisie}
         />
+      </View>
 
-        <Text style={styles.etiquette}>Catégorie</Text>
+      <View style={styles.champCategorie}>
+        <Text style={styles.intitule}>Catégorie</Text>
         <View style={styles.categories}>
-          {Object.keys(categories).map(cle => {
-            const choisie = cle === categorie;
-            const c = categories[cle];
-            return (
-              <Pressable
-                key={cle}
-                onPress={() => setCategorie(cle)}
-                style={[styles.categorie, choisie && { backgroundColor: c.couleur, borderColor: c.couleur }]}
-              >
-                <Text style={[styles.texteCategorie, choisie && { color: c.encre }]}>{c.label}</Text>
-              </Pressable>
-            );
-          })}
+          {Object.keys(categories).map(cle => (
+            <Etiquette
+              key={cle}
+              texte={categories[cle].label}
+              forme={categories[cle].forme}
+              choisie={cle === categorie}
+              onPress={() => setCategorie(cle)}
+              marge={14}
+            />
+          ))}
         </View>
+      </View>
 
-        <Text style={styles.etiquette}>Lieu (facultatif)</Text>
+      <View style={styles.champ}>
+        <Text style={styles.intitule}>Lieu (facultatif)</Text>
         <TextInput
           value={lieu}
           onChangeText={setLieu}
           placeholder="Rue Haute, Bruxelles"
           placeholderTextColor={couleurs.texteDoux}
           maxLength={200}
-          style={styles.champ}
+          style={styles.saisie}
         />
+      </View>
 
-        <Text style={styles.etiquette}>Largeur en cm, de 0 à 300 (facultatif)</Text>
+      <View style={styles.champ}>
+        <Text style={styles.intitule}>Largeur en cm, de 0 à 300 (facultatif)</Text>
         <TextInput
           value={largeur}
           onChangeText={setLargeur}
@@ -227,7 +262,7 @@ export default function NouvelleCapture() {
           placeholderTextColor={couleurs.texteDoux}
           keyboardType="number-pad"
           maxLength={3}
-          style={styles.champ}
+          style={styles.saisie}
         />
         {!largeurValide && <Text style={styles.message}>La largeur doit être un entier de 0 à 300.</Text>}
       </View>
@@ -240,15 +275,11 @@ export default function NouvelleCapture() {
       <Pressable
         onPress={envoyer}
         disabled={!complet || etatEnvoi === 'envoi'}
-        style={[styles.bouton, (!complet || etatEnvoi === 'envoi') && styles.inactif]}
+        style={[styles.boutonPrincipal, (!complet || etatEnvoi === 'envoi') && styles.inactif]}
       >
         {etatEnvoi === 'envoi'
-          ? <ActivityIndicator color={couleurs.surface} />
-          : <Text style={styles.texteBouton}>Envoyer</Text>}
-      </Pressable>
-
-      <Pressable onPress={reprendre} style={styles.boutonDiscret}>
-        <Text style={styles.texteDiscret}>Reprendre la photo</Text>
+          ? <ActivityIndicator color={couleurs.blanc} />
+          : <Text style={styles.texteBoutonPrincipal}>Envoyer</Text>}
       </Pressable>
     </ScrollView>
   );
@@ -259,122 +290,143 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: couleurs.fond,
   },
-  centre: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: espace.m,
-    padding: espace.l,
+
+  // L'autorisation : le logo en haut, le texte et le bouton en bas
+  autorisation: {
+    justifyContent: 'space-between',
+    paddingHorizontal: espace.page,
   },
-  contenu: {
+  logoGrand: {
+    color: couleurs.texte,
+    fontFamily: polices.logo,
+    fontSize: tailles.logoGrand,
+    lineHeight: tailles.logoGrand * 0.8,
+    letterSpacing: crenage.logoGrand,
+  },
+  explication: {
     gap: espace.m,
-    padding: espace.m,
+    paddingBottom: espace.page - espace.m,
   },
   titre: {
     color: couleurs.texte,
     fontFamily: polices.titre,
-    fontSize: tailles.titre,
+    fontSize: tailles.grand,
+    lineHeight: tailles.grand,
+    letterSpacing: crenage.titre,
+  },
+  phrase: {
+    color: couleurs.texte,
+    fontFamily: polices.texteGras,
+    fontSize: tailles.texte,
+    lineHeight: tailles.texte + 4,
+    letterSpacing: crenage.phrase,
+  },
+  espaceHaut: {
+    marginTop: espace.s,
+  },
+
+  // L'appareil photo : plein écran, logo en haut à gauche, « Explorer » et déclencheur en bas
+  appareil: {
+    flex: 1,
+    backgroundColor: couleurs.texte,
+  },
+  logo: {
+    position: 'absolute',
+    left: espace.page,
+    color: couleurs.texte,
+    fontFamily: polices.logo,
+    fontSize: tailles.logo,
+    lineHeight: tailles.logo * 0.8,
+    letterSpacing: crenage.logo,
+  },
+  explorer: {
+    position: 'absolute',
+    left: espace.m,
+    bottom: 55,
+    paddingVertical: 12,
+    paddingHorizontal: espace.m,
+    borderWidth: 1,
+    borderColor: couleurs.texte,
+    borderRadius: rayonEtiquette,
+    backgroundColor: couleurs.surface,
+  },
+  texteEtiquette: {
+    color: couleurs.texte,
+    fontFamily: polices.texte,
+    fontSize: tailles.texte,
+  },
+  declencheur: {
+    position: 'absolute',
+    bottom: 42,
+    alignSelf: 'center',
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: couleurs.blanc,
+  },
+
+  // Le formulaire
+  contenu: {
+    gap: espace.m,
+    paddingTop: espace.m,
+    paddingHorizontal: espace.page,
+  },
+  reprendre: {
+    color: couleurs.texte,
+    fontFamily: polices.texte,
+    fontSize: tailles.champ,
+    letterSpacing: crenage.lien,
+    textDecorationLine: 'underline',
+  },
+  apercu: {
+    width: '100%',
+    height: 370,
+  },
+  position: {
+    gap: espace.s,
+  },
+  ligne: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: espace.s,
   },
   message: {
     color: couleurs.texteDoux,
     fontFamily: polices.texte,
     fontSize: tailles.texte,
-    textAlign: 'center',
   },
-  bouton: {
-    alignSelf: 'center',
-    paddingVertical: espace.s,
-    paddingHorizontal: espace.m,
-    borderRadius: 999,
-    backgroundColor: couleurs.accent,
-  },
-  texteBouton: {
-    color: couleurs.surface,
-    fontFamily: polices.texteGras,
-    fontSize: tailles.texte,
-  },
-  boutonDiscret: {
-    alignSelf: 'center',
-    padding: espace.s,
-  },
-  texteDiscret: {
-    color: couleurs.accent,
-    fontFamily: polices.texteGras,
-    fontSize: tailles.texte,
-  },
-  appareil: {
-    flex: 1,
-    backgroundColor: couleurs.texte,
-  },
-  declencheur: {
-    position: 'absolute',
-    bottom: espace.l * 2,
-    alignSelf: 'center',
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    borderWidth: 6,
-    borderColor: couleurs.surface,
-    backgroundColor: couleurs.accent,
-  },
-  inactif: {
-    opacity: 0.4,
-  },
-  apercu: {
-    width: '100%',
-    aspectRatio: 3 / 4,
-    borderRadius: rayon,
-  },
-  position: {
-    gap: espace.s,
-    padding: espace.m,
-    borderRadius: rayon,
-    backgroundColor: couleurs.surface,
-  },
-  ligne: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: espace.s,
-  },
-  formulaire: {
-    gap: espace.s,
-    padding: espace.m,
-    borderRadius: rayon,
-    backgroundColor: couleurs.surface,
-  },
-  etiquette: {
-    color: couleurs.texte,
-    fontFamily: polices.texteGras,
-    fontSize: tailles.petit,
-  },
-  champ: {
-    marginBottom: espace.s,
-    paddingVertical: espace.s,
-    paddingHorizontal: espace.m,
-    borderWidth: 1,
-    borderColor: couleurs.texteDoux,
-    borderRadius: rayon,
+  lien: {
     color: couleurs.texte,
     fontFamily: polices.texte,
     fontSize: tailles.texte,
+    textDecorationLine: 'underline',
+  },
+  champ: {
+    gap: 6,
+  },
+  champCategorie: {
+    gap: espace.s,
+  },
+  intitule: {
+    color: couleurs.texte,
+    fontFamily: polices.texteGras,
+    fontSize: tailles.petit,
+    lineHeight: tailles.petit,
+    letterSpacing: crenage.intitule,
+  },
+  saisie: {
+    paddingTop: espace.s,
+    paddingBottom: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: couleurs.texte,
+    color: couleurs.texte,
+    fontFamily: polices.texte,
+    fontSize: tailles.champ,
   },
   categories: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: espace.s,
-    marginBottom: espace.s,
-  },
-  categorie: {
-    paddingVertical: espace.s,
-    paddingHorizontal: espace.m,
-    borderWidth: 1,
-    borderColor: couleurs.texte,
-    borderRadius: 999,
-  },
-  texteCategorie: {
-    color: couleurs.texte,
-    fontFamily: polices.texteGras,
-    fontSize: tailles.petit,
+    rowGap: 6,
   },
   erreur: {
     color: couleurs.texte,
@@ -382,10 +434,19 @@ const styles = StyleSheet.create({
     fontSize: tailles.texte,
     textAlign: 'center',
   },
-  coordonnees: {
-    color: couleurs.texte,
-    fontFamily: polices.texteGras,
+  boutonPrincipal: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 15,
+    borderRadius: 100,
+    backgroundColor: couleurs.accent,
+  },
+  texteBoutonPrincipal: {
+    color: couleurs.blanc,
+    fontFamily: polices.texte,
     fontSize: tailles.texte,
-    textAlign: 'center',
+  },
+  inactif: {
+    opacity: 0.4,
   },
 });
