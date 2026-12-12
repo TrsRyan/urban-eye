@@ -1,6 +1,6 @@
 # Oooh (dépôt `urban-eye`)
 
-Application mobile Expo / React Native : on photographie ce qu'on repère en ville (stickers, enseignes, graff, WTF, écritures),
+Application mobile Expo / React Native : on photographie ce qu'on repère en ville (stickers, enseignes, graff, écritures, WTF),
 la photo et sa position partent vers mon backend, et les captures s'affichent dans une grille, une fiche et sur une carte web.
 
 ## Lancer le projet

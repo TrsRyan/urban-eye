@@ -24,8 +24,8 @@ export const categories = {
   stickers: { label: 'Stickers', couleur: '#FFD23F', encre: '#111216', forme: 'rond' },
   enseignes: { label: 'Enseignes', couleur: '#2F6BFF', encre: '#FFFFFF', forme: 'rond' },
   graff: { label: 'Graff', couleur: '#FF4FA3', encre: '#111216', forme: 'rond' },
-  wtf: { label: 'WTF', couleur: '#B8FF3C', encre: '#111216', forme: 'carre' },
   ecritures: { label: 'Écritures', couleur: '#8B5CF6', encre: '#FFFFFF', forme: 'rond' },
+  wtf: { label: 'WTF', couleur: '#B8FF3C', encre: '#111216', forme: 'carre' },
 };
 
 // ==========================================

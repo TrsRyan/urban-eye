@@ -7,7 +7,7 @@ import { envoyerCapture } from '../src/api';
 import { lirePosition } from '../src/position';
 import { categories, couleurs, crenage, espace, polices, rayonEtiquette, tailles } from '../src/theme';
 import BoutonRetour from '../src/components/BoutonRetour';
-import Etiquette from '../src/components/Etiquette';
+import ListeEtiquettes from '../src/components/ListeEtiquettes';
 
 // L'écran « Nouvelle capture » : son adresse est /nouvelle.
 // Trois états, dessinés comme la maquette : l'autorisation, l'appareil photo, puis le formulaire.
@@ -213,19 +213,16 @@ export default function NouvelleCapture() {
 
       <View style={styles.champCategorie}>
         <Text style={styles.intitule}>Catégorie</Text>
-        {/* Une seule ligne, qui défile : cinq étiquettes ne tiennent pas dans la largeur */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.categories}>
-          {Object.keys(categories).map(cle => (
-            <Etiquette
-              key={cle}
-              texte={categories[cle].label}
-              forme={categories[cle].forme}
-              choisie={cle === categorie}
-              onPress={() => setCategorie(cle)}
-              marge={14}
-            />
-          ))}
-        </ScrollView>
+        <ListeEtiquettes
+          elements={Object.keys(categories).map(cle => ({
+            cle,
+            texte: categories[cle].label,
+            forme: categories[cle].forme,
+          }))}
+          actif={categorie}
+          onChoisir={setCategorie}
+          marge={14}
+        />
       </View>
 
       <View style={styles.champ}>
@@ -406,9 +403,6 @@ const styles = StyleSheet.create({
     color: couleurs.texte,
     fontFamily: polices.texte,
     fontSize: tailles.champ,
-  },
-  categories: {
-    flexGrow: 0,
   },
   erreur: {
     color: couleurs.texte,
