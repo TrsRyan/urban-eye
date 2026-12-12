@@ -9,13 +9,17 @@ import { categories, couleurs, espace, polices, tailles } from '../theme';
 const Carte = ({ capture }) => {
   // Le format de la photo, connu quand elle est chargée ; en attendant, celui d'une carte moyenne
   const [format, setFormat] = useState(170.5 / 228);
+  // Les cartes de la maquette vont de 114 à 256 px de haut pour 170,5 px de large :
+  // une photo plus haute ou plus large que ça est recadrée au centre, jamais étirée
+  const formatBorne = Math.min(Math.max(format, 170.5 / 256), 170.5 / 114);
 
   return (
     <Link href={`/capture/${capture.id}`} asChild>
       <Pressable style={styles.carte}>
         <Image
           source={capture.image}
-          style={[styles.image, { aspectRatio: format }]}
+          style={[styles.image, { aspectRatio: formatBorne }]}
+          resizeMode="cover"
           onLoad={e => setFormat(e.nativeEvent.source.width / e.nativeEvent.source.height)}
         />
         <Text style={styles.legende} numberOfLines={1}>{capture.titre}</Text>
