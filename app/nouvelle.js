@@ -5,7 +5,8 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { envoyerCapture } from '../src/api';
 import { lirePosition } from '../src/position';
-import { categories, couleurs, crenage, espace, polices, rayonEtiquette, tailles } from '../src/theme';
+import Svg, { Rect } from 'react-native-svg';
+import { categories, couleurs, crenage, espace, polices, tailles } from '../src/theme';
 import BoutonRetour from '../src/components/BoutonRetour';
 import ListeEtiquettes from '../src/components/ListeEtiquettes';
 
@@ -139,17 +140,34 @@ export default function NouvelleCapture() {
           facing="back"
           onCameraReady={() => setPret(true)}
         />
-        {/* CameraView n'accepte pas d'enfants : le logo, « Explorer » et le déclencheur sont posés par-dessus */}
+        {/* CameraView n'accepte pas d'enfants : le logo, le bouton vers la grille et le déclencheur sont posés par-dessus */}
         <Text style={[styles.logo, { top: marges.top }]}>Oooh.</Text>
-        <Pressable onPress={() => router.back()} style={styles.explorer}>
-          <Text style={styles.texteEtiquette}>Explorer</Text>
+        {/* Vers la grille : une icône de grille dans un bouton rond, du même style que le bouton retour */}
+        <Pressable
+          onPress={() => router.back()}
+          style={styles.explorer}
+          accessibilityRole="button"
+          accessibilityLabel="Explorer les captures"
+        >
+          <Svg width={24} height={24} viewBox="0 0 24 24" fill="none">
+            <Rect x={5} y={5} width={6} height={6} rx={1.5} stroke="#111216" strokeWidth={2} />
+            <Rect x={13} y={5} width={6} height={6} rx={1.5} stroke="#111216" strokeWidth={2} />
+            <Rect x={5} y={13} width={6} height={6} rx={1.5} stroke="#111216" strokeWidth={2} />
+            <Rect x={13} y={13} width={6} height={6} rx={1.5} stroke="#111216" strokeWidth={2} />
+          </Svg>
         </Pressable>
+        {/* Le déclencheur : un anneau blanc et un disque blanc, qui rétrécit quand on appuie */}
         <Pressable
           onPress={prendre}
           disabled={!pret}
           style={[styles.declencheur, !pret && styles.inactif]}
+          accessibilityRole="button"
           accessibilityLabel="Prendre la photo"
-        />
+        >
+          {({ pressed }) => (
+            <View style={[styles.declencheurDisque, pressed && styles.declencheurAppuye]} />
+          )}
+        </Pressable>
       </View>
     );
   }
@@ -287,6 +305,8 @@ const styles = StyleSheet.create({
     // Une hauteur de ligne plus petite que la police coupe le haut des lettres : on la garde égale à la taille
     lineHeight: tailles.logoGrand,
     letterSpacing: crenage.logoGrand,
+    // Réserve à droite : voir le logo de l'appareil photo
+    paddingRight: tailles.logoGrand * 0.25,
   },
   explication: {
     gap: espace.m,
@@ -324,23 +344,25 @@ const styles = StyleSheet.create({
     // Égale à la taille : une hauteur plus petite coupait le haut des lettres du logo
     lineHeight: tailles.logo,
     letterSpacing: crenage.logo,
+    // L'espacement négatif s'applique aussi après la dernière lettre et rogne la largeur du texte :
+    // sans cette réserve, le point final est coupé à droite
+    paddingRight: tailles.logo * 0.25,
   },
+  // 48 px : au-dessus des 44 px minimum d'une zone tactile. Centré sur la hauteur du déclencheur (78 px du bas)
   explorer: {
     position: 'absolute',
-    left: espace.m,
-    bottom: 55,
-    paddingVertical: 12,
-    paddingHorizontal: espace.m,
+    left: espace.page,
+    bottom: 54,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     borderWidth: 1,
     borderColor: couleurs.texte,
-    borderRadius: rayonEtiquette,
     backgroundColor: couleurs.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  texteEtiquette: {
-    color: couleurs.texte,
-    fontFamily: polices.texte,
-    fontSize: tailles.texte,
-  },
+  // L'anneau : 72 px comme dans la maquette, 4 px d'épaisseur ; le disque intérieur est à 4 px de l'anneau
   declencheur: {
     position: 'absolute',
     bottom: 42,
@@ -348,7 +370,19 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: 36,
+    borderWidth: 4,
+    borderColor: couleurs.blanc,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  declencheurDisque: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
     backgroundColor: couleurs.blanc,
+  },
+  declencheurAppuye: {
+    transform: [{ scale: 0.88 }],
   },
 
   // Le formulaire

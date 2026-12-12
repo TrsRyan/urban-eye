@@ -21,6 +21,8 @@ const styles = StyleSheet.create({
     fontSize: tailles.logo,
     lineHeight: tailles.logo,
     letterSpacing: crenage.logo,
+    // Réserve à droite : l'espacement négatif rogne la largeur du texte et couperait le point final
+    paddingRight: tailles.logo * 0.25,
   },
 });
 
