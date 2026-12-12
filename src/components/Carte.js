@@ -30,7 +30,7 @@ const Carte = ({ capture }) => {
 const styles = StyleSheet.create({
   carte: {
     gap: espace.s,
-    alignItems: 'center',
+    alignItems: 'flex-start',
   },
   image: {
     width: '100%',
@@ -41,7 +41,7 @@ const styles = StyleSheet.create({
     fontFamily: polices.texte,
     fontSize: tailles.petit,
     lineHeight: 16,
-    textAlign: 'center',
+    textAlign: 'left',
   },
   categorie: {
     marginTop: -espace.s,

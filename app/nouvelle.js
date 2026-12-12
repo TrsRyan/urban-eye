@@ -171,6 +171,8 @@ export default function NouvelleCapture() {
       {/* La barre : le titre de l'écran, et « Reprendre » à la place du retour, comme « Retake » dans la maquette */}
       <Stack.Screen
         options={{
+          // Explicite : Expo Router garde le « headerShown: false » de l'appareil photo, sinon la barre resterait cachée
+          headerShown: true,
           title: 'Nouvelle capture',
           headerBackVisible: false,
           headerLeft: () => (
@@ -227,7 +229,8 @@ export default function NouvelleCapture() {
 
       <View style={styles.champCategorie}>
         <Text style={styles.intitule}>Catégorie</Text>
-        <View style={styles.categories}>
+        {/* Une seule ligne, qui défile : cinq étiquettes ne tiennent pas dans la largeur */}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.categories}>
           {Object.keys(categories).map(cle => (
             <Etiquette
               key={cle}
@@ -238,7 +241,7 @@ export default function NouvelleCapture() {
               marge={14}
             />
           ))}
-        </View>
+        </ScrollView>
       </View>
 
       <View style={styles.champ}>
@@ -300,7 +303,8 @@ const styles = StyleSheet.create({
     color: couleurs.texte,
     fontFamily: polices.logo,
     fontSize: tailles.logoGrand,
-    lineHeight: tailles.logoGrand * 0.8,
+    // Une hauteur de ligne plus petite que la police coupe le haut des lettres : on la garde égale à la taille
+    lineHeight: tailles.logoGrand,
     letterSpacing: crenage.logoGrand,
   },
   explication: {
@@ -336,7 +340,8 @@ const styles = StyleSheet.create({
     color: couleurs.texte,
     fontFamily: polices.logo,
     fontSize: tailles.logo,
-    lineHeight: tailles.logo * 0.8,
+    // Égale à la taille : une hauteur plus petite coupait le haut des lettres du logo
+    lineHeight: tailles.logo,
     letterSpacing: crenage.logo,
   },
   explorer: {
@@ -424,9 +429,7 @@ const styles = StyleSheet.create({
     fontSize: tailles.champ,
   },
   categories: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    rowGap: 6,
+    flexGrow: 0,
   },
   erreur: {
     color: couleurs.texte,
