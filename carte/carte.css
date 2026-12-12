@@ -1,0 +1,150 @@
+/* Oooh : la carte web. Les couleurs, les polices et les formes sont celles de src/theme.js. */
+
+@font-face {
+    font-family: "Tondu";
+    src: url("fonts/Tondu_Beta.ttf") format("truetype");
+    font-display: swap;
+}
+@font-face {
+    font-family: "ArialRounded";
+    src: url("fonts/arial-rounded-mt-bold.ttf") format("truetype");
+    font-display: swap;
+}
+@font-face {
+    font-family: "ArialNarrow";
+    src: url("fonts/arial-narrow.ttf") format("truetype");
+    font-display: swap;
+}
+
+:root {
+    --fond: #b2b2b2;
+    --surface: #d5d5d6;
+    --texte: #000000;
+    --texte-doux: #3d3d3d;
+    --accent: #000000;
+
+    /* Les cinq catégories : les mêmes que dans theme.js */
+    --stickers: #ffd23f;
+    --enseignes: #2f6bff;
+    --graff: #ff4fa3;
+    --wtf: #b8ff3c;
+    --ecritures: #8b5cf6;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--fond);
+    color: var(--texte);
+    font-family: "ArialNarrow", Arial, sans-serif;
+    font-size: 1rem;
+}
+
+.entete {
+    padding: 1rem 1.25rem 0.5rem;
+}
+
+.entete__logo {
+    margin: 0;
+    font-family: "Tondu", sans-serif;
+    font-size: 2.5rem;
+    font-weight: 400;
+    line-height: 1;
+}
+
+.entete__sous-titre {
+    margin: 0.25rem 0 0;
+    color: var(--texte-doux);
+}
+
+.message {
+    margin: 0;
+    padding: 0.5rem 1.25rem;
+    color: var(--texte-doux);
+}
+
+main {
+    padding: 0 1.25rem 1.25rem;
+}
+
+/* Leaflet a besoin d'une hauteur : sans elle, la carte mesure 0 pixel et rien ne s'affiche */
+.carte {
+    height: 80vh;
+    min-height: 320px;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+/* Le fond de carte en gris : le filtre touche les tuiles, pas les repères ni les bulles */
+.leaflet-tile-pane {
+    filter: grayscale(1) contrast(1.05) brightness(1.03);
+}
+
+/* Les repères : un rond ou un carré, à la couleur de sa catégorie (forme : celle de theme.js) */
+.repere {
+    background: var(--couleur, var(--accent));
+    border: 2px solid var(--texte);
+    border-radius: 50%;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.35);
+}
+.repere--stickers { --couleur: var(--stickers); }
+.repere--enseignes { --couleur: var(--enseignes); border-radius: 4px; }
+.repere--graff { --couleur: var(--graff); }
+.repere--wtf { --couleur: var(--wtf); border-radius: 4px; }
+.repere--ecritures { --couleur: var(--ecritures); }
+
+/* Au clavier (Tab), on voit quel repère a le focus */
+.repere:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+}
+
+/* La bulle : la vignette, le titre, la pastille de catégorie, le lieu et la date */
+.bulle {
+    margin: 0;
+    width: 160px;
+}
+
+.bulle__image {
+    display: block;
+    width: 160px;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.bulle__legende {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+    margin-top: 0.5rem;
+}
+
+.bulle__titre {
+    font-family: "ArialRounded", Arial, sans-serif;
+    font-weight: 400;
+}
+
+.bulle__lieu {
+    color: var(--texte-doux);
+    font-size: 0.85rem;
+}
+
+/* Les pastilles des bulles : les mêmes couleurs et formes que les repères */
+.pastille {
+    padding: 0.15rem 0.6rem;
+    background: var(--couleur, var(--surface));
+    border: 1px solid var(--texte);
+    border-radius: 999px;
+    font-family: "ArialRounded", Arial, sans-serif;
+    font-size: 0.75rem;
+}
+.pastille--stickers { --couleur: var(--stickers); }
+.pastille--enseignes { --couleur: var(--enseignes); color: #ffffff; border-radius: 4px; }
+.pastille--graff { --couleur: var(--graff); }
+.pastille--wtf { --couleur: var(--wtf); border-radius: 4px; }
+.pastille--ecritures { --couleur: var(--ecritures); color: #ffffff; }
