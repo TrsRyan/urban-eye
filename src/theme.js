@@ -6,15 +6,15 @@
 // LES COULEURS
 // ==========================================
 export const couleurs = {
-  fond: '#F4F1EA',      // le fond de l'écran
-  surface: '#FFFFFF',   // le fond d'une carte
-  texte: '#111216',     // le texte principal
-  texteDoux: '#6B6B6B', // le texte secondaire : le lieu, la date
-  accent: '#FF4F1F',    // la couleur de la marque : le filtre choisi, les détails
+  fond: '#B2B2B2',      // le fond de l'écran (color/page-background de la maquette)
+  surface: '#D5D5D6',   // le fond d'une carte ou d'un champ (background de la maquette)
+  texte: '#000000',     // le texte principal
+  texteDoux: '#3D3D3D', // le texte secondaire : le lieu, la date
+  accent: '#000000',    // le bouton principal et le filtre choisi : noir, comme la maquette
 };
 
 // ==========================================
-// LES QUATRE CATÉGORIES
+// LES CINQ CATÉGORIES
 // couleur : le fond de la pastille ; encre : son texte ;
 // forme : 'rond' ou 'carre'
 // ==========================================
@@ -23,18 +23,19 @@ export const categories = {
   enseignes: { label: 'Enseignes', couleur: '#2F6BFF', encre: '#FFFFFF', forme: 'carre' },
   graff: { label: 'Graff', couleur: '#FF4FA3', encre: '#111216', forme: 'rond' },
   wtf: { label: 'WTF', couleur: '#B8FF3C', encre: '#111216', forme: 'carre' },
+  ecritures: { label: 'Écritures', couleur: '#8B5CF6', encre: '#FFFFFF', forme: 'rond' },
 };
 
 // ==========================================
 // LES POLICES
-// Vides pour l'instant : le téléphone utilise sa police système.
-// Elles arrivent avec votre direction artistique : le nom exact de
-// chaque police, tel que useFonts() la charge.
+// Le nom de chaque police, tel que useFonts() la charge dans app/_layout.js.
+// Tondu : le logo et les titres ; Arial Rounded : les étiquettes et boutons ;
+// Arial Narrow : le texte courant et les légendes.
 // ==========================================
 export const polices = {
-  titre: undefined,
-  texte: undefined,
-  texteGras: undefined,
+  titre: 'Tondu',
+  texte: 'ArialNarrow',
+  texteGras: 'ArialRounded',
 };
 
 // ==========================================

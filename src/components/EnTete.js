@@ -5,7 +5,7 @@ import { couleurs, espace, polices, tailles } from '../theme';
 const EnTete = ({ nombre }) => {
   return (
     <View style={styles.entete}>
-      <Text style={styles.nom}>Urban Eye</Text>
+      <Text style={styles.nom}>Oooh.</Text>
       <Text style={styles.compte}>{nombre} captures</Text>
     </View>
   );

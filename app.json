@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Urban Eye Ryan",
+    "name": "Oooh",
     "slug": "urban-eye",
     "scheme": "urbaneye",
     "version": "1.0.0",
@@ -12,9 +12,8 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#B2B2B2",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       }
     },
@@ -27,7 +26,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Urban Eye utilise l'appareil photo pour photographier ce que vous repérez en ville.",
+          "cameraPermission": "Oooh utilise l’appareil photo pour photographier ce que vous repérez en ville.",
           "microphonePermission": false,
           "recordAudioAndroid": false
         }
@@ -35,9 +34,19 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Urban Eye note la position de chaque capture pour la placer sur la carte.",
+          "locationWhenInUsePermission": "Oooh note la position de chaque capture pour la placer sur la carte.",
           "locationAlwaysAndWhenInUsePermission": false,
           "locationAlwaysPermission": false
+        }
+      ],
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 240,
+          "resizeMode": "contain",
+          "backgroundColor": "#B2B2B2"
         }
       ]
     ]
