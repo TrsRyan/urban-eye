@@ -169,3 +169,32 @@ Une entrée par séance. Quelques lignes par rubrique : des faits, pas des phras
 ### Ce que je ne sais pas encore expliquer
 
 - `useFocusEffect` et `useCallback` : je vois que la grille se recharge au retour, mais je ne saurais pas dire pourquoi `useEffect` ne suffit pas, ni pourquoi sans `useCallback` la grille redemanderait les captures sans fin.
+
+## Samedi 12 décembre 2026 - Mon identité, ma fiche et le build (séances 20 et 21, faites en retard)
+
+### Ce que mon application fait de plus qu'au début de la séance
+
+- Elle porte mon identité Oooh : logo Tondu, polices Arial Narrow et Arial Rounded, icône et écran de démarrage, le tout réglé dans `theme.js`.
+- Ma fiche personnelle : un champ `largeur` (entier de 0 à 300 cm, refusé par le serveur sinon), la liste triée par titre de A à Z, et une cinquième catégorie, `ecritures`, avec sa couleur, son filtre et deux captures en ligne.
+- Les écrans suivent ma maquette Figma : grille en deux colonnes, fiche sans barre de navigation avec un bouton retour rond, écran d'autorisation, appareil photo plein écran avec un déclencheur en anneau, formulaire avec un bouton pour reprendre la photo.
+- Ma carte web est en ligne (`/carte/`) et le build iPhone est parti sur TestFlight (numéro 21).
+
+### Ce que j'ai demandé à l'assistant
+
+- De coder toute la fin du projet, en suivant le cours et ma maquette, et de me dire seulement ce que moi seul pouvais faire (la base en ligne, l'envoi des fichiers par FileZilla).
+- De faire des recherches avant de proposer une solution pour l'interface (barre de navigation, bouton de l'appareil photo).
+
+### Ce que j'ai corrigé ou refusé, et pourquoi
+
+- Après un premier essai dans Expo Go, j'ai refusé le résultat : ça ne ressemblait pas à ma maquette et le logo n'était pas respecté. L'assistant a repris les quatre écrans.
+- J'ai demandé que les légendes des cartes soient alignées à gauche, que le logo ne soit plus coupé (en haut, puis à droite), et que le logo apparaisse sur la grille.
+- J'ai refusé la barre grise « Capture » et « Nouvelle capture » : on a gardé la maquette, sans barre.
+- J'ai refusé les cartes trop longues : la hauteur est bornée comme dans la maquette.
+- J'ai refusé les étiquettes qui défilent et qui laissent une étiquette seule : sur le formulaire elles passent à la ligne, 3 puis 2, avec 6 px entre les lignes comme sur la fiche. Sur la grille j'ai gardé la barre qui défile. WTF reste en dernier.
+- J'ai remarqué que la flèche du bouton retour n'était pas centrée dans le cercle. La première correction n'a pas suffi : la cause était la bordure du bouton, le cercle est maintenant dessiné avec la flèche.
+- J'ai renoncé à ajouter une description aux captures : ce n'est pas dans le cours et c'était risqué la veille du rendu.
+- J'ai lancé le build moi-même, sans attendre le tour donné par le professeur.
+
+### Ce que je ne sais pas encore expliquer
+
+- Comment le build sort de mon dépôt : pourquoi le même build part vers l'application TestFlight de toute la classe, et comment je reconnais le mien avec son numéro (21).
