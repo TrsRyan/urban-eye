@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
-import { Link, Stack, useLocalSearchParams } from 'expo-router';
+import { Link, useLocalSearchParams } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { lireCapture } from '../../src/api';
 import { couleurs, crenage, espace, polices, tailles } from '../../src/theme';
+import BoutonRetour from '../../src/components/BoutonRetour';
 import Fiche from '../../src/components/Fiche';
 
 export default function EcranCapture() {
   const { id } = useLocalSearchParams();
+  const marges = useSafeAreaInsets();
   // undefined = pas encore reçue, null = introuvable
   const [capture, setCapture] = useState(undefined);
 
@@ -16,29 +19,45 @@ export default function EcranCapture() {
       .catch(() => setCapture(null));
   }, [id]);
 
+  let contenu;
   if (capture === undefined) {
-    return (
+    contenu = (
       <View style={styles.vide}>
         <ActivityIndicator size="large" color={couleurs.accent} />
       </View>
     );
-  }
-
-  if (capture === null) {
-    return (
+  } else if (capture === null) {
+    contenu = (
       <View style={styles.vide}>
-        <Stack.Screen options={{ title: 'Introuvable' }} />
         <Text style={styles.titre}>Capture introuvable</Text>
         <Text style={styles.texte}>Aucune capture ne porte le numéro {id}.</Text>
         <Link href="/" style={styles.lien}>Retour à la grille</Link>
       </View>
     );
+  } else {
+    contenu = <Fiche capture={capture} />;
   }
 
-  return <Fiche capture={capture} />;
+  return (
+    <View style={styles.ecran}>
+      {contenu}
+      {/* Le bouton retour reste à la même place, par-dessus la photo, quand la fiche défile */}
+      <View style={[styles.retour, { top: marges.top }]}>
+        <BoutonRetour />
+      </View>
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
+  ecran: {
+    flex: 1,
+    backgroundColor: couleurs.fond,
+  },
+  retour: {
+    position: 'absolute',
+    left: espace.page,
+  },
   vide: {
     flex: 1,
     justifyContent: 'center',

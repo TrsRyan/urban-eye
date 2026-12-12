@@ -5,13 +5,14 @@ import { couleurs } from '../theme';
 
 // Le bouton retour de la maquette : un cercle de 44 px (fond gris, contour noir) et sa flèche.
 // Le tracé de la flèche est celui du bouton « button-back » de Figma.
-const BoutonRetour = () => {
+// Sans onPress, il revient à l'écran précédent ; sinon il fait ce qu'on lui donne (ex. reprendre la photo).
+const BoutonRetour = ({ onPress = () => router.back(), libelle = 'Retour' }) => {
   return (
     <Pressable
-      onPress={() => router.back()}
+      onPress={onPress}
       style={styles.bouton}
       accessibilityRole="button"
-      accessibilityLabel="Retour"
+      accessibilityLabel={libelle}
     >
       <Svg width={44} height={44} viewBox="0 0 44 44" fill="none">
         <Path

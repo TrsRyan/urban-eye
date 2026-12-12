@@ -1,11 +1,12 @@
 import { useRef, useState } from 'react';
 import { ActivityIndicator, Image, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { router, Stack } from 'expo-router';
+import { router } from 'expo-router';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { envoyerCapture } from '../src/api';
 import { lirePosition } from '../src/position';
 import { categories, couleurs, crenage, espace, polices, rayonEtiquette, tailles } from '../src/theme';
+import BoutonRetour from '../src/components/BoutonRetour';
 import Etiquette from '../src/components/Etiquette';
 
 // L'écran « Nouvelle capture » : son adresse est /nouvelle.
@@ -95,19 +96,13 @@ export default function NouvelleCapture() {
 
   // 1. Le téléphone n'a pas encore répondu : un écran vide, sans clignotement
   if (permission === null) {
-    return (
-      <>
-        <Stack.Screen options={{ headerShown: false }} />
-        <View style={styles.ecran} />
-      </>
-    );
+    return <View style={styles.ecran} />;
   }
 
   // 2. Pas (encore) d'autorisation : on explique AVANT de demander (écran « permission-screen »)
   if (!permission.granted) {
     return (
       <View style={[styles.ecran, styles.autorisation, { paddingTop: marges.top, paddingBottom: marges.bottom }]}>
-        <Stack.Screen options={{ headerShown: false }} />
         <Text style={styles.logoGrand}>Oooh.</Text>
 
         <View style={styles.explication}>
@@ -138,7 +133,6 @@ export default function NouvelleCapture() {
   if (photo === null) {
     return (
       <View style={styles.appareil}>
-        <Stack.Screen options={{ headerShown: false }} />
         <CameraView
           ref={appareil}
           style={StyleSheet.absoluteFill}
@@ -164,24 +158,14 @@ export default function NouvelleCapture() {
   return (
     <ScrollView
       style={styles.ecran}
-      contentContainerStyle={[styles.contenu, { paddingBottom: marges.bottom + espace.m }]}
+      contentContainerStyle={[styles.contenu, { paddingTop: marges.top, paddingBottom: marges.bottom + espace.m }]}
       keyboardShouldPersistTaps="handled"
       automaticallyAdjustKeyboardInsets
     >
-      {/* La barre : le titre de l'écran, et « Reprendre » à la place du retour, comme « Retake » dans la maquette */}
-      <Stack.Screen
-        options={{
-          // Explicite : Expo Router garde le « headerShown: false » de l'appareil photo, sinon la barre resterait cachée
-          headerShown: true,
-          title: 'Nouvelle capture',
-          headerBackVisible: false,
-          headerLeft: () => (
-            <Pressable onPress={reprendre}>
-              <Text style={styles.reprendre}>Reprendre</Text>
-            </Pressable>
-          ),
-        }}
-      />
+      {/* Le bouton rond renvoie à l'appareil photo pour reprendre la photo ; ce qui est saisi reste */}
+      <View style={styles.barre}>
+        <BoutonRetour onPress={reprendre} libelle="Reprendre la photo" />
+      </View>
 
       <Image source={photo} style={styles.apercu} />
 
@@ -373,15 +357,10 @@ const styles = StyleSheet.create({
   // Le formulaire
   contenu: {
     gap: espace.m,
-    paddingTop: espace.m,
     paddingHorizontal: espace.page,
   },
-  reprendre: {
-    color: couleurs.texte,
-    fontFamily: polices.texte,
-    fontSize: tailles.champ,
-    letterSpacing: crenage.lien,
-    textDecorationLine: 'underline',
+  barre: {
+    alignItems: 'flex-start',
   },
   apercu: {
     width: '100%',

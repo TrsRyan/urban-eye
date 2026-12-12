@@ -57,7 +57,6 @@ export const crenage = {
   titre: -1.02,
   intitule: -0.39,
   phrase: -0.51,
-  lien: -0.6,
   logo: -3.52,
   logoGrand: -9.6,
 };
