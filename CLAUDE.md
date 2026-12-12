@@ -30,7 +30,7 @@ Les composants sont dans `src/components/`, la position dans `src/position.js`.
 - PHP et MySQL, en ligne : `https://ryan.techniques-graphiques.be/urban-eye-serveur/api/api.php`
 - Une capture : `...api.php?id=3` (404 en JSON si elle n'existe pas)
 - Le code du serveur est dans `serveur/` (le fichier `serveur/api/identifiants.php` n'est jamais dans le dépôt).
-- L'adresse et la clé d'écriture sont dans `.env` (`EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_CLE_API`). La clé n'est écrite nulle part ailleurs.
+- L'adresse et la clé d'écriture sont dans `.env` (`EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_CLE_RYAN`). La clé n'est écrite nulle part ailleurs.
 - La carte web est dans `carte/` (Leaflet), en ligne à `https://ryan.techniques-graphiques.be/carte/`.
 
 ## Ma fiche personnelle

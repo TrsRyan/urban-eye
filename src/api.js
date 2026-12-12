@@ -8,7 +8,8 @@
 // qui n'entre jamais dans le dépôt. Expo les lit au démarrage : après un
 // changement de .env, relancez avec npx expo start --clear.
 const BASE = process.env.EXPO_PUBLIC_API_URL;
-const CLE = process.env.EXPO_PUBLIC_CLE_API;
+// Nom propre à mon projet : le projet Expo de la classe définit déjà EXPO_PUBLIC_CLE_API et elle passe avant mon .env pendant un build
+const CLE = process.env.EXPO_PUBLIC_CLE_RYAN;
 
 // Votre serveur parle déjà la forme de l'application : il ne reste qu'à
 // présenter l'adresse de la photo comme le composant Image l'attend.
