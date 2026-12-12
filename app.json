@@ -1,21 +1,26 @@
 {
   "expo": {
     "name": "Oooh",
-    "slug": "urban-eye",
+    "slug": "urban-eye-prof",
     "scheme": "urbaneye",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": false,
+      "bundleIdentifier": "be.heff.urbaneye.prof",
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#B2B2B2",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
-      }
+      },
+      "package": "be.heff.urbaneye.prof"
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -49,6 +54,12 @@
           "backgroundColor": "#B2B2B2"
         }
       ]
-    ]
+    ],
+    "owner": "heff-3ti",
+    "extra": {
+      "eas": {
+        "projectId": "d8449b64-9f85-44d3-8fed-b8212c9921e0"
+      }
+    }
   }
 }
