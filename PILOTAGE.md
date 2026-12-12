@@ -177,7 +177,7 @@ Une entrée par séance. Quelques lignes par rubrique : des faits, pas des phras
 - Elle porte mon identité Oooh : logo Tondu, polices Arial Narrow et Arial Rounded, icône et écran de démarrage, le tout réglé dans `theme.js`.
 - Ma fiche personnelle : un champ `largeur` (entier de 0 à 300 cm, refusé par le serveur sinon), la liste triée par titre de A à Z, et une cinquième catégorie, `ecritures`, avec sa couleur, son filtre et deux captures en ligne.
 - Les écrans suivent ma maquette Figma : grille en deux colonnes, fiche sans barre de navigation avec un bouton retour rond, écran d'autorisation, appareil photo plein écran avec un déclencheur en anneau, formulaire avec un bouton pour reprendre la photo.
-- Ma carte web est en ligne (`/carte/`) et le build iPhone est parti sur TestFlight (numéro 21).
+- Ma carte web est en ligne (`/carte/`) et le build iPhone est sur TestFlight (numéro 22).
 
 ### Ce que j'ai demandé à l'assistant
 
@@ -194,7 +194,8 @@ Une entrée par séance. Quelques lignes par rubrique : des faits, pas des phras
 - J'ai remarqué que la flèche du bouton retour n'était pas centrée dans le cercle. La première correction n'a pas suffi : la cause était la bordure du bouton, le cercle est maintenant dessiné avec la flèche.
 - J'ai renoncé à ajouter une description aux captures : ce n'est pas dans le cours et c'était risqué la veille du rendu.
 - J'ai lancé le build moi-même, sans attendre le tour donné par le professeur.
+- Le premier build (21) refusait l'envoi : « clé absente ou incorrecte ». Le journal du build montrait que le projet Expo de la classe avait déjà une variable `EXPO_PUBLIC_CLE_API`, qui prenait la place de la mienne. J'ai renommé ma variable en `EXPO_PUBLIC_CLE_RYAN` et relancé : le build 22 envoie bien les captures.
 
 ### Ce que je ne sais pas encore expliquer
 
-- Comment le build sort de mon dépôt : pourquoi le même build part vers l'application TestFlight de toute la classe, et comment je reconnais le mien avec son numéro (21).
+- Comment le build sort de mon dépôt : pourquoi le même build part vers l'application TestFlight de toute la classe, et comment je reconnais le mien avec son numéro (22).
