@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import Etiquette from './Etiquette';
 
-// Range les étiquettes du formulaire (catégories) sur plusieurs lignes, sans défilement et sans espace entre elles.
+// Range les étiquettes du formulaire (catégories) sur plusieurs lignes, sans défilement, collées sur une ligne, avec 6 px entre les lignes.
 // Les lignes sont équilibrées pour qu'aucune étiquette ne reste seule sur sa ligne :
 // 6 étiquettes donnent 3 + 3, 5 donnent 3 + 2 (jamais 4 + 1).
 // elements : [{ cle, texte, forme }] ; actif : la clé choisie ; onChoisir(cle) ; marge : le retrait horizontal de chaque étiquette.
@@ -22,7 +22,7 @@ const enLignes = (elements) => {
 
 const ListeEtiquettes = ({ elements, actif, onChoisir, marge }) => {
   return (
-    <View>
+    <View style={styles.lignes}>
       {enLignes(elements).map((ligne, i) => (
         <View key={i} style={styles.ligne}>
           {ligne.map(element => (
@@ -42,6 +42,10 @@ const ListeEtiquettes = ({ elements, actif, onChoisir, marge }) => {
 };
 
 const styles = StyleSheet.create({
+  // 6 px entre les lignes, comme les étiquettes de la fiche
+  lignes: {
+    rowGap: 6,
+  },
   ligne: {
     flexDirection: 'row',
   },
