@@ -45,7 +45,7 @@ export const lireCapture = async (id) => {
 // Envoyer une nouvelle capture : du JSON, la photo en base64, la clé dans l'en-tête X-Cle.
 // Rend la capture créée par le serveur (201). Un refus lève une erreur,
 // avec le message du serveur : « Clé absente ou incorrecte », « titre : obligatoire »...
-export const envoyerCapture = async ({ titre, categorie, lieu, photo, position }) => {
+export const envoyerCapture = async ({ titre, categorie, lieu, photo, position, largeur }) => {
   const reponse = await fetch(BASE, {
     method: 'POST',
     headers: {
@@ -57,6 +57,8 @@ export const envoyerCapture = async ({ titre, categorie, lieu, photo, position }
       categorie,
       lieu,
       photo: photo.base64,
+      // Largeur en cm, facultative : le serveur n'accepte qu'un entier de 0 à 300
+      largeur: largeur === '' || largeur === undefined ? null : Number(largeur),
       // Position refusée : null, et le serveur accepte la capture sans position
       lat: position === null ? null : position.lat,
       lng: position === null ? null : position.lng,

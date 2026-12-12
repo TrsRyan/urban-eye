@@ -15,6 +15,9 @@ const Fiche = ({ capture }) => {
       <Text style={styles.infos}>
         {capture.lieu} · {capture.date}
       </Text>
+      {capture.largeur !== null && capture.largeur !== undefined && (
+        <Text style={styles.infos}>Largeur : {capture.largeur} cm</Text>
+      )}
       <Text style={styles.infos}>Par {capture.auteur}</Text>
     </ScrollView>
   );

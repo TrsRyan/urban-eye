@@ -71,10 +71,11 @@ function mettre_en_forme($ligne, $photos)
         'lat'       => $ligne['lat'] === null ? null : (float) $ligne['lat'],
         'lng'       => $ligne['lng'] === null ? null : (float) $ligne['lng'],
         'auteur'    => $ligne['auteur'],
+        'largeur'   => $ligne['largeur'] === null ? null : (int) $ligne['largeur'],
     );
 }
 
-$colonnes = 'id, titre, lieu, prise_le, categorie, image, lat, lng, auteur';
+$colonnes = 'id, titre, lieu, prise_le, categorie, image, lat, lng, auteur, largeur';
 
 // Vérifie la clé envoyée dans l'en-tête X-Cle. Sans elle, ou fausse : 401, et rien d'autre ne se passe.
 // hash_equals compare en temps constant : la durée de la réponse ne trahit pas les premières lettres justes.
@@ -122,9 +123,14 @@ if ($methode === 'POST') {
     if ($titre === '' || mb_strlen($titre) > 200) {
         repondre(array('erreur' => 'titre : obligatoire, 200 caractères au plus'), 422);
     }
-    // Une liste blanche : seules ces quatre valeurs entrent dans la base
-    if (!in_array($categorie, array('stickers', 'enseignes', 'graff', 'wtf'), true)) {
-        repondre(array('erreur' => 'categorie : stickers, enseignes, graff ou wtf'), 422);
+    // Une liste blanche : seules ces cinq valeurs entrent dans la base
+    if (!in_array($categorie, array('stickers', 'enseignes', 'graff', 'wtf', 'ecritures'), true)) {
+        repondre(array('erreur' => 'categorie : stickers, enseignes, graff, wtf ou ecritures'), 422);
+    }
+    // Facultative : un entier de 0 à 300 (cm). Un texte, un décimal ou une valeur hors liste : refus.
+    $largeur = isset($corps['largeur']) && $corps['largeur'] !== '' ? $corps['largeur'] : null;
+    if ($largeur !== null && (!is_int($largeur) || $largeur < 0 || $largeur > 300)) {
+        repondre(array('erreur' => 'largeur : un entier de 0 à 300 (cm)'), 422);
     }
     if (mb_strlen($lieu) > 200) {
         repondre(array('erreur' => 'lieu : 200 caractères au plus'), 422);
@@ -176,8 +182,8 @@ if ($methode === 'POST') {
     // 3e. La ligne, par une requête préparée. La date est celle du jour, l'auteur celui de identifiants.php.
     try {
         $requete = $pdo->prepare(
-            'INSERT INTO captures (titre, lieu, prise_le, categorie, image, lat, lng, auteur)
-             VALUES (:titre, :lieu, CURDATE(), :categorie, :image, :lat, :lng, :auteur)'
+            'INSERT INTO captures (titre, lieu, prise_le, categorie, image, lat, lng, auteur, largeur)
+             VALUES (:titre, :lieu, CURDATE(), :categorie, :image, :lat, :lng, :auteur, :largeur)'
         );
         $requete->execute(array(
             'titre'     => $titre,
@@ -187,6 +193,7 @@ if ($methode === 'POST') {
             'lat'       => $lat,
             'lng'       => $lng,
             'auteur'    => $auteur,
+            'largeur'   => $largeur,
         ));
     } catch (PDOException $e) {
         // La ligne n'est pas créée : la photo ne doit pas rester seule sur le disque
@@ -232,8 +239,8 @@ if ($categorie !== '') {
     $valeurs['categorie'] = $categorie;
 }
 
-// Les plus récentes d'abord
-$requete = $pdo->prepare("SELECT $colonnes FROM captures $condition ORDER BY prise_le DESC, id DESC");
+// Par titre, de A à Z (id en second pour départager deux titres identiques)
+$requete = $pdo->prepare("SELECT $colonnes FROM captures $condition ORDER BY titre ASC, id ASC");
 $requete->execute($valeurs);
 
 $captures = array();

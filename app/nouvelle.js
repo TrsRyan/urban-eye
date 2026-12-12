@@ -28,9 +28,13 @@ export default function NouvelleCapture() {
   const [titre, setTitre] = useState('');
   const [categorie, setCategorie] = useState(null);
   const [lieu, setLieu] = useState('');
+  const [largeur, setLargeur] = useState('');
 
-  // Peut-on envoyer ? Un titre, une catégorie, et la position n'est plus en recherche
-  const complet = titre.trim() !== '' && categorie !== null && etatPosition !== 'recherche';
+  // La largeur est facultative ; si elle est saisie, c'est un entier de 0 à 300 (cm), comme l'exige le serveur
+  const largeurValide = largeur === '' || (/^\d+$/.test(largeur) && Number(largeur) <= 300);
+
+  // Peut-on envoyer ? Un titre, une catégorie, une largeur valide, et la position n'est plus en recherche
+  const complet = titre.trim() !== '' && categorie !== null && largeurValide && etatPosition !== 'recherche';
 
   // Où en est l'envoi : 'attente', 'envoi' ou 'erreur' ; et le message d'erreur
   const [etatEnvoi, setEtatEnvoi] = useState('attente');
@@ -67,7 +71,7 @@ export default function NouvelleCapture() {
   const envoyer = async () => {
     setEtatEnvoi('envoi');
     try {
-      await envoyerCapture({ titre: titre.trim(), categorie, lieu: lieu.trim(), photo, position });
+      await envoyerCapture({ titre: titre.trim(), categorie, lieu: lieu.trim(), photo, position, largeur });
       router.back();
     } catch (erreur) {
       console.log('Envoi :', erreur.message);
@@ -214,6 +218,18 @@ export default function NouvelleCapture() {
           maxLength={200}
           style={styles.champ}
         />
+
+        <Text style={styles.etiquette}>Largeur en cm, de 0 à 300 (facultatif)</Text>
+        <TextInput
+          value={largeur}
+          onChangeText={setLargeur}
+          placeholder="120"
+          placeholderTextColor={couleurs.texteDoux}
+          keyboardType="number-pad"
+          maxLength={3}
+          style={styles.champ}
+        />
+        {!largeurValide && <Text style={styles.message}>La largeur doit être un entier de 0 à 300.</Text>}
       </View>
 
       {etatEnvoi === 'erreur' && (
