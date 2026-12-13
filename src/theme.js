@@ -13,6 +13,7 @@ export const couleurs = {
   texteDoux: '#3D3D3D', // le texte secondaire
   blanc: '#FFFFFF',     // le texte sur fond noir
   accent: '#000000',    // l'étiquette choisie, le bouton principal
+  trait: '#111216',     // le trait des icônes dessinées en SVG (flèche retour, grille)
 };
 
 // ==========================================

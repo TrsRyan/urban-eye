@@ -150,10 +150,10 @@ export default function NouvelleCapture() {
           accessibilityLabel="Explorer les captures"
         >
           <Svg width={24} height={24} viewBox="0 0 24 24" fill="none">
-            <Rect x={5} y={5} width={6} height={6} rx={1.5} stroke="#111216" strokeWidth={2} />
-            <Rect x={13} y={5} width={6} height={6} rx={1.5} stroke="#111216" strokeWidth={2} />
-            <Rect x={5} y={13} width={6} height={6} rx={1.5} stroke="#111216" strokeWidth={2} />
-            <Rect x={13} y={13} width={6} height={6} rx={1.5} stroke="#111216" strokeWidth={2} />
+            <Rect x={5} y={5} width={6} height={6} rx={1.5} stroke={couleurs.trait} strokeWidth={2} />
+            <Rect x={13} y={5} width={6} height={6} rx={1.5} stroke={couleurs.trait} strokeWidth={2} />
+            <Rect x={5} y={13} width={6} height={6} rx={1.5} stroke={couleurs.trait} strokeWidth={2} />
+            <Rect x={13} y={13} width={6} height={6} rx={1.5} stroke={couleurs.trait} strokeWidth={2} />
           </Svg>
         </Pressable>
         {/* Le déclencheur : un anneau blanc et un disque blanc, qui rétrécit quand on appuie */}

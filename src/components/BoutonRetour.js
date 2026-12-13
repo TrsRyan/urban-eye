@@ -19,7 +19,7 @@ const BoutonRetour = ({ onPress = () => router.back(), libelle = 'Retour' }) => 
         <Circle cx={22} cy={22} r={21.5} fill={couleurs.fond} stroke={couleurs.texte} strokeWidth={1} />
         <Path
           d="M26 14L18 22L26 30"
-          stroke="#111216"
+          stroke={couleurs.trait}
           strokeWidth={2.5}
           strokeLinecap="round"
           strokeLinejoin="round"
